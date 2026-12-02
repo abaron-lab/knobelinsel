@@ -329,25 +329,48 @@ const GAMES=[
 ];
 
 /* ---------- Insel ---------- */
-const UN=[[0,'palm',150],[8,'flowers'],[20,'palm',245],[40,'hut'],[65,'palm',115],[100,'tower'],[150,'boat'],[210,'palm',290],[280,'flag'],[370,'birds'],[480,'chest'],[620,'rainbow'],[800,'palm',95],[1000,'sun2']];
-const NAMES={palm:'eine Palme',flowers:'Blumen',hut:'eine Hütte',tower:'ein Leuchtturm',boat:'ein Segelboot',flag:'eine Fahne',birds:'Möwen',chest:'eine Schatzkiste',rainbow:'ein Regenbogen',sun2:'eine goldene Sonne'};
-function palm(x){return`<path d="M${x} 168 q4 -30 ${10} -58" stroke="#8a5a2b" stroke-width="6" fill="none" stroke-linecap="round"/>`+[-60,-15,25,70,160].map(a=>`<ellipse cx="${x+10}" cy="110" rx="22" ry="6" fill="var(--leaf)" transform="rotate(${a} ${x+10} 110) translate(16 0)"/>`).join('')+`<circle cx="${x+7}" cy="114" r="3.5" fill="#6b4220"/><circle cx="${x+13}" cy="115" r="3.5" fill="#6b4220"/>`}
-function island(p){const has=n=>UN.some(u=>u[1]==n&&p>=u[0]);let s='';
- s+=`<defs><linearGradient id="lagoon" x2="0" y2="1"><stop stop-color="#57c4c6"/><stop offset="1" stop-color="#168a9d"/></linearGradient></defs><rect width="400" height="230" fill="var(--sky)"/><path d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>`;
- if(has('rainbow'))s+=['#ff6b4a','#f2b632','#2f9e5b','#1f8a9a'].map((c,i)=>`<path d="M60 160 A140 120 0 0 1 340 160" stroke="${c}" stroke-width="7" fill="none" opacity=".75" transform="translate(${i*7} ${i*7}) scale(${1-i*.035})"/>`).join('');
- s+=`<circle cx="340" cy="45" r="${has('sun2')?26:20}" fill="${has('sun2')?'#ffcf3a':'#f9d976'}"/>`;
- if(has('birds'))s+='<path d="M90 50 q6 -6 12 0 q6 -6 12 0 M140 35 q5 -5 10 0 q5 -5 10 0" stroke="var(--ink)" stroke-width="2" fill="none"/>';
- s+=`<rect y="138" width="400" height="92" fill="url(#lagoon)"/><path class="wave" d="M0 175 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>`;
- s+=`<image href="insel.png" x="14" y="23" width="372" height="186"/>`;
- if(has('tower'))s+='<polygon points="62,165 70,95 82,95 90,165" fill="#fff"/><polygon points="66,140 86,140 88,152 64,152" fill="#ff6b4a"/><polygon points="68,115 84,115 85,127 67,127" fill="#ff6b4a"/><rect x="68" y="84" width="16" height="12" fill="#f2b632"/><polygon points="66,84 86,84 76,74" fill="#ff6b4a"/>';
- if(has('hut'))s+='<rect x="205" y="132" width="40" height="28" fill="#c58b4e"/><polygon points="198,134 225,112 252,134" fill="#8a5a2b"/><rect x="220" y="144" width="10" height="16" fill="#6b4220"/>';
- if(has('flag'))s+='<line x1="185" y1="146" x2="185" y2="110" stroke="var(--ink)" stroke-width="2.5"/><polygon points="185,110 206,117 185,124" fill="#ff6b4a"/>';
- UN.filter(u=>u[1]=='palm'&&u[0]>0&&p>=u[0]).forEach(u=>s+=palm(u[2]));
- if(has('flowers'))s+=[[130,165,'#ff6b4a'],[270,166,'#f2b632'],[175,170,'#fff'],[310,170,'#ff6b4a']].map(f=>`<circle cx="${f[0]}" cy="${f[1]}" r="4" fill="${f[2]}"/>`).join('');
- if(has('chest'))s+='<rect x="150" y="158" width="26" height="16" rx="2" fill="#8a5a2b"/><rect x="150" y="155" width="26" height="7" rx="3" fill="#a86d34"/><rect x="160" y="160" width="6" height="6" fill="#f2b632"/>';
- if(has('boat'))s+='<g class="wave"><path d="M318 200 h56 l-10 14 h-36 z" fill="#8a5a2b"/><line x1="346" y1="200" x2="346" y2="160" stroke="var(--ink)" stroke-width="2"/><polygon points="348,162 348,198 374,198" fill="#fff"/></g>';
- $('#isle').innerHTML=s;
- const nx=UN.find(u=>u[0]>p);$('#next').textContent=nx?'Bei '+nx[0]+' Perlen kommt '+NAMES[nx[1]]+' dazu.':'Deine Insel ist komplett – du bist ein echter Inselprofi!'}
+const islandRewards = [
+  [0, ''],
+  [8, 'Blumen'],
+  [20, 'eine Palme'],
+  [40, 'eine Hütte'],
+  [65, 'eine Palme'],
+  [100, 'ein Leuchtturm'],
+  [150, 'ein Segelboot'],
+  [210, 'eine Palme'],
+  [280, 'eine Fahne'],
+  [370, 'Möwen'],
+  [480, 'eine Schatzkiste'],
+  [620, 'ein Regenbogen'],
+  [800, 'eine Palme'],
+  [1000, 'eine goldene Sonne'],
+];
+
+function island(pearls, target = $('#isle')) {
+  const nextIndex = islandRewards.findIndex(([threshold]) => threshold > pearls);
+  const next = islandRewards[nextIndex];
+  const [unlocked] = next ? islandRewards[Math.max(0, nextIndex - 1)] : islandRewards.at(-1);
+  const lagoon = `lagoon-${target.id}`;
+
+  target.innerHTML = `
+    <defs>
+      <linearGradient id="${lagoon}" x2="0" y2="1">
+        <stop stop-color="#57c4c6"/><stop offset="1" stop-color="#168a9d"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="230" fill="var(--sky)"/>
+    <path d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>
+    ${next ? '<circle cx="340" cy="45" r="20" fill="#f9d976"/>' : ''}
+    <rect y="138" width="400" height="92" fill="url(#${lagoon})"/>
+    <path class="wave" d="M0 175 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>
+    <image href="assets/island/${unlocked}.webp" width="400" height="230"/>
+  `;
+  if (target.id === 'isle') {
+    $('#next').textContent = next
+      ? `Bei ${next[0]} Perlen kommt ${next[1]} dazu.`
+      : 'Deine Insel ist komplett – du bist ein echter Inselprofi!';
+  }
+}
 
 /* ---------- Startseite ---------- */
 function home(){island(S.pearls);$('#pearls').textContent=S.pearls;$('#days').textContent=S.days.length;
@@ -363,7 +386,7 @@ function close(){clearInterval(timer);$('#play').hidden=true;home()}
 $('#back').onclick=close;
 function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();S.pearls+=gain;const d=today();if(!S.days.includes(d))S.days.push(d);save();
  stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg viewBox="0 0 400 230" style="width:100%;max-width:360px" id="mini"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
-island(S.pearls);$('#mini').innerHTML=$('#isle').innerHTML;
+ island(S.pearls, $('#mini'));
  $('#again').onclick=()=>start(g);$('#home').onclick=close}
 function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#prog').innerHTML='';$('#play').scrollTop=0;
  if(g.k=='quiz')quiz(g);else if(g.k=='speed')speedIntro(g);else word(g)}
