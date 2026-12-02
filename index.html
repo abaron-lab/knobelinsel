@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobelinsel</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Knobelinsel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#bfe8ef">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, verspielt, ruhig – ein Kinderspiel ohne Prüfungsgefühl
+   IDEA: eine Schatzinsel, die mit jeder gelösten Knobelei ein Stück wächst
+   PICTURE: die eigene Insel – Palmen, Hütte, Leuchtturm, Boot kommen über Monate dazu
+   COLOUR and TYPE: Meer-Türkis, Sand, Korallenrot als Akzent; Fredoka + Nunito
+   LAYOUT: Insel oben, darunter Spielkarten; Spiele öffnen sich als Vollbild-Ebene */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f6f4,#0b2129);--card:light-dark(#ffffff,#123341);--ink:light-dark(#12313a,#e6f3f1);
+--soft:light-dark(#4d6a72,#9fbcc2);--sea:light-dark(#1f8a9a,#0f5a68);--sea2:light-dark(#156f7d,#0a4652);
+--sky:light-dark(#bfe8ef,#16394a);--sand:light-dark(#f3d9a4,#c9ad78);--leaf:light-dark(#2f9e5b,#3aa865);
+--coral:#ff6b4a;--gold:#f2b632;--ok:light-dark(#d8f3df,#1d4a33);--okb:#2f9e5b;--no:light-dark(#ffe6dc,#4a2a22);--line:light-dark(#d3e6e3,#24505e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hero{background:var(--sky);padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(36px,6vw,52px);text-wrap:balance}
+.hero p{color:var(--soft);margin:10px 0 18px;max-width:34ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.stat{background:var(--card);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-weight:700}
+.stat small{font-weight:600;color:var(--soft)}
+.isle{width:100%;height:auto;display:block}
+.next{font-size:14px;color:var(--soft);margin:-6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.game{background:var(--card);border-radius:20px;padding:16px;text-align:left;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;box-shadow:0 2px 0 var(--line);position:relative}
+.game:hover{transform:translateY(-2px)}
+.ico{width:64px;height:64px;border-radius:16px;background:var(--bg);display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;color:var(--sea)}
+.game h3{font-size:19px}.game p{margin:2px 0 6px;font-size:14px;color:var(--soft);line-height:1.35}
+.dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold)}
+.tag{position:absolute;top:-8px;right:12px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px}
+h2{font-size:26px;margin-bottom:14px}
+details.par{background:var(--card);border-radius:20px;padding:4px 20px}
+details.par summary{font-family:Fredoka,sans-serif;font-size:20px;cursor:pointer;padding:14px 0;min-height:44px}
+details.par li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right}
+.btn{background:var(--coral);color:#fff;border-radius:14px;padding:10px 22px;font-weight:700;font-size:18px}
+.btn.alt{background:var(--bg);color:var(--ink)}
+textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);word-break:break-all}
+.bk{font-size:15px;color:var(--soft)}.bk.warn{color:var(--ink);background:var(--no);padding:8px 12px;border-radius:12px}
+.par[open] summary .dot{display:none}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-left:8px;vertical-align:middle}
+/* Spiel-Ebene */
+#play{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;overflow-y:auto}
+#play[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,12px);background:var(--sky)}
+.bar h3{font-size:20px;flex:1}
+.prog{display:flex;gap:5px}.prog i{width:12px;height:12px;border-radius:50%;background:var(--card)}.prog i.ok{background:var(--okb)}.prog i.tr{background:var(--gold)}
+.stage{flex:1;width:100%;max-width:640px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
+.ask{font-size:20px;font-weight:700;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.box{background:var(--card);border-radius:14px;min-width:54px;height:58px;padding:0 10px;display:grid;place-items:center;font:600 24px Fredoka,sans-serif}
+.box.q{background:var(--gold);color:#3a2a00}
+.chip{background:var(--card);border-radius:99px;padding:8px 18px;font-weight:700;font-size:19px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{background:var(--card);border-radius:16px;min-height:64px;padding:10px;font:600 22px Fredoka,sans-serif;display:grid;place-items:center;border:3px solid transparent}
+.opt.txt{font:700 17px Nunito,sans-serif}
+.opt.good{background:var(--ok);border-color:var(--okb)}.opt.bad{background:var(--no)}
+.fb{background:var(--card);border-radius:16px;padding:14px 16px;font-size:16px}
+.fb b{font-family:Fredoka,sans-serif;font-weight:600}
+.big{font:600 clamp(40px,10vw,64px) Fredoka,sans-serif;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:340px;margin:0 auto;width:100%}
+.pad button{background:var(--card);border-radius:14px;font:600 24px Fredoka,sans-serif;height:56px}
+.timer{height:10px;border-radius:9px;background:var(--card);overflow:hidden}.timer i{display:block;height:100%;background:var(--sea);transition:width 1s linear}
+.end{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.plus{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:20px}
+.cmp{font:600 clamp(28px,8vw,40px) Fredoka,sans-serif;letter-spacing:.12em;text-align:center;background:var(--card);border-radius:16px;padding:10px}
+svg.fg{width:100%;max-width:76px;height:auto;display:block}
+.fbox{background:var(--card);border-radius:14px;padding:6px;width:clamp(48px,14vw,76px)}
+.fbox.q{background:var(--gold);display:grid;place-items:center;font:600 28px Fredoka;color:#3a2a00;aspect-ratio:1}
+.wave{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}.game:hover{transform:none}}
+@media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stats{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Knobelinsel</h1>
+      <p>Jede gelöste Knobelei bringt Perlen – und deine Insel wächst. Fehler sind erlaubt, die gehören zum Knobeln dazu.</p>
+      <div class="stats">
+        <div class="stat"><svg width="22" height="22" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#f4f1ea" stroke="#c9c2b2"/><circle cx="7" cy="7" r="2.5" fill="#fff"/></svg><span id="pearls">0</span><small>Perlen</small></div>
+        <div class="stat"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M10 2l2.4 5 5.6.6-4.2 3.8 1.2 5.6L10 14.2 5 17l1.2-5.6L2 7.6 7.6 7z" fill="#f2b632"/></svg><span id="days">0</span><small>Inseltage</small></div>
+      </div>
+    </div>
+    <div><svg class="isle" id="isle" viewBox="0 0 400 230" role="img" aria-label="Deine Insel"></svg><p class="next" id="next"></p></div>
+  </div>
+</header>
+
+<main class="band"><div class="wrap">
+  <h2>Was möchtest du heute spielen?</h2>
+  <div class="grid" id="grid"></div>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<details class="par">
+  <summary>Für Eltern: so ist die App gedacht<span class="dot" id="bkdot" hidden></span></summary>
+  <p>Die neun Spiele decken die Aufgabentypen ab, die im Berliner Schnelllerner-Test sehr wahrscheinlich vorkommen (Zahlen-, Buchstaben- und Figurenreihen, Raumvorstellung, Gemeinsamkeiten, Wortflüssigkeit, schnelles Rechnen und Vergleichen, Allgemeinwissen). Die echten Testaufgaben sind geschützt – hier geht es um Vertrautheit mit den Formaten, nicht um Auswendiglernen.</p>
+  <ul>
+    <li><b>Weniger ist mehr:</b> 2–3 Mal pro Woche 10–15 Minuten reichen völlig. Lieber aufhören, solange es Spaß macht.</li>
+    <li><b>Die Schwierigkeit passt sich an:</b> Jedes Spiel hat 5 Stufen. Wer fast alles richtig hat, steigt auf; wer oft danebenliegt, bekommt wieder leichtere Aufgaben – ohne Hinweis darauf.</li>
+    <li><b>Kein Druck eingebaut:</b> Es gibt keine Bestenliste, keine Serien, die abreißen, und Perlen gibt es auch fürs Mitmachen. Bei Fehlern erklärt die App die Regel.</li>
+    <li><b>Laut denken lassen:</b> „Wie bist du drauf gekommen?“ trainiert mehr als jede weitere Aufgabe.</li>
+    <li><b>Offline ergänzen:</b> Vorlesen und Lesen (Wortschatz), Tangram und LEGO nach Plan (Raum), Kinderlexikon und Museumsbesuche (Wissen), Knobelaufgaben der Mathe-Olympiade Klasse 3/4.</li>
+    <li><b>Zeitlinie:</b> 2027 ganz entspannt spielen. Erst in den Wochen vor dem Test (voraussichtlich Januar 2028) ein- bis zweimal die Zeitspiele am Stück machen, damit Tempo vertraut ist.</li>
+  </ul>
+  <p>Fortschritt wird nur in diesem Browser auf diesem Gerät gespeichert.</p>
+  <div id="ptab"></div>
+  <h3 style="margin-top:22px;font-size:20px">Sicherung</h3>
+  <p id="bkinfo" class="bk"></p>
+  <p><button class="btn" id="bksave">Fortschritt sichern</button></p>
+  <div id="bkout" hidden><p style="font-size:15px">Diesen Code an dich selbst schicken oder in Notizen ablegen:</p><textarea id="bkcode" readonly rows="3"></textarea><p><button class="btn alt" id="bkcopy">Kopieren</button> <span id="bkmsg"></span></p></div>
+  <p style="margin-top:18px"><b>Fortschritt laden:</b> Sicherungscode hier einfügen.</p>
+  <textarea id="bkin" rows="3" placeholder="KI1:…"></textarea>
+  <p><button class="btn alt" id="bkload">Laden</button> <span id="bklmsg"></span></p>
+  <p><button class="btn alt" id="reset">Fortschritt zurücksetzen</button> <span id="rq"></span></p>
+</details>
+</div></section>
+
+<div id="play" hidden>
+  <div class="bar"><button class="btn alt" id="back" aria-label="Zurück">←</button><h3 id="ptitle"></h3><div class="prog" id="prog"></div></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const PEARL='<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#f4f1ea" stroke="#c9c2b2"/><circle cx="7" cy="7" r="2.5" fill="#fff"/></svg>';
+
+/* ---------- Speicher ---------- */
+let S={pearls:0,days:[],g:{}};
+try{const t=JSON.parse(localStorage.getItem('knobelinsel')||'null');if(t&&t.g)S=t}catch(e){}
+const save=()=>{try{localStorage.setItem('knobelinsel',JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const G=id=>S.g[id]||(S.g[id]={lvl:1,plays:0,right:0,tot:0,best:0,last:0});
+
+/* ---------- Generatoren ---------- */
+const mc=(ans,cands)=>{const d=shuffle(uniq(cands.filter(x=>x!==ans))).slice(0,3);const o=shuffle([ans,...d]);return{opts:o,ai:o.indexOf(ans)}};
+const boxes=(arr)=>'<div class="row">'+arr.map(x=>x==='?'?'<div class="box q">?</div>':'<div class="box">'+x+'</div>').join('')+'</div>';
+const pool=(P,L)=>{const p=P.filter(x=>x[0]<=L&&x[0]>=L-2);return pick(p.length?p:P)[1]};
+
+const ZP=[
+ [1,L=>{const a=r(2,3+L),s=r(1,15);return{s:Array.from({length:6},(_,i)=>s+i*a),t:'Es kommt immer '+a+' dazu.'}}],
+ [1,L=>{const a=r(2,6),s=r(35,60);return{s:Array.from({length:6},(_,i)=>s-i*a),t:'Es wird immer '+a+' weniger.'}}],
+ [2,L=>{const s=r(1,4);return{s:Array.from({length:6},(_,i)=>s*2**i),t:'Jede Zahl wird verdoppelt (×2).'}}],
+ [2,L=>{const a=r(4,9),b=r(1,a-1),q=[r(5,20)];for(let i=1;i<7;i++)q.push(q[i-1]+(i%2?a:-b));return{s:q,t:'Abwechselnd +'+a+' und −'+b+'.'}}],
+ [3,L=>{const d=r(1,3),q=[r(1,10)];for(let i=1;i<6;i++)q.push(q[i-1]+d+i-1);return{s:q,t:'Der Abstand wird jedes Mal um 1 größer.'}}],
+ [3,L=>{const a=r(1,10),b=r(25,40),x=r(2,5),y=r(1,4),q=[];for(let i=0;i<7;i++)q.push(i%2?b-(i-1)/2*y:a+i/2*x);return{s:q,t:'Zwei Reihen sind ineinander versteckt: eine geht +'+x+', die andere −'+y+'.'}}],
+ [4,L=>{const k=r(1,4),q=[r(1,5)];for(let i=1;i<6;i++)q.push(i%2?q[i-1]*2:q[i-1]+k);return{s:q,t:'Abwechselnd ×2 und +'+k+'.'}}],
+ [4,L=>{const s=r(1,3);return{s:Array.from({length:5},(_,i)=>s*3**i),t:'Jede Zahl wird mal 3 genommen.'}}],
+ [5,L=>{const s=r(1,4);return{s:Array.from({length:6},(_,i)=>(s+i)**2),t:'Quadratzahlen: '+s+'·'+s+', '+(s+1)+'·'+(s+1)+' …'}}],
+ [5,L=>{const q=[r(1,4),r(1,5)];for(let i=2;i<7;i++)q.push(q[i-1]+q[i-2]);return{s:q,t:'Jede Zahl ist die Summe der beiden Zahlen davor.'}}],
+ [5,L=>{const d=r(1,2),q=[r(1,8)];for(let i=1;i<6;i++)q.push(q[i-1]+d*2**(i-1));return{s:q,t:'Der Abstand verdoppelt sich jedes Mal.'}}]
+];
+function genZahl(L){const p=pool(ZP,L)(L),s=p.s,a=s[s.length-1],d=Math.abs(a-s[s.length-2]);
+ const m=mc(a,[a+1,a-1,a+2,a-2,a+d,a-d,a+2*d].filter(x=>x>=0));
+ return{ask:'Welche Zahl kommt als Nächstes?',show:boxes([...s.slice(0,-1),'?']),...m,why:p.t,txt:false}}
+
+const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const BP=[
+ [1,L=>{const k=r(1,2),s=r(0,10);return{s:Array.from({length:6},(_,i)=>s+i*k),t:k==1?'Immer der nächste Buchstabe im Alphabet.':'Immer einen Buchstaben überspringen.'}}],
+ [1,L=>{const k=r(1,2),s=r(15,25);return{s:Array.from({length:6},(_,i)=>s-i*k),t:'Das Alphabet rückwärts, Schrittweite '+k+'.'}}],
+ [2,L=>{const k=r(3,4),s=r(0,5);return{s:Array.from({length:6},(_,i)=>s+i*k),t:'Immer '+(k-1)+' Buchstaben überspringen.'}}],
+ [3,L=>{const a=r(1,2),b=r(3,4),q=[r(0,4)];for(let i=1;i<6;i++)q.push(q[i-1]+(i%2?a:b));return{s:q,t:'Abwechselnd '+a+' und '+b+' Schritte weiter.'}}],
+ [3,L=>{const q=[r(0,6)];for(let i=1;i<6;i++)q.push(q[i-1]+i);return{s:q,t:'Die Sprünge werden größer: 1, 2, 3, 4 …'}}],
+ [4,L=>{const a=r(0,3),q=[];for(let i=0;i<7;i++)q.push(i%2?25-(i-1)/2:a+i/2);return{s:q,t:'Zwei Reihen: eine läuft vorwärts ab '+AL[a]+', eine rückwärts ab Z.'}}],
+ [5,L=>{const q=[r(0,3)];for(let i=1;i<6;i++)q.push(q[i-1]+i+1);return{s:q,t:'Die Sprünge wachsen: 2, 3, 4, 5 …'}}],
+ [5,L=>{const a=r(3,5),b=r(1,2),q=[r(0,6)];for(let i=1;i<7;i++)q.push(q[i-1]+(i%2?a:-b));return{s:q,t:'Abwechselnd '+a+' vor und '+b+' zurück.'}}]
+];
+function genBuch(L){let p;for(let t=0;t<60;t++){p=pool(BP,L)(L);if(p.s.every(x=>x>=0&&x<26))break}
+ const s=p.s,a=s[s.length-1];const m=mc(AL[a],[a+1,a-1,a+2,a-2,a+3,a-3].filter(x=>x>=0&&x<26).map(x=>AL[x]));
+ return{ask:'Welcher Buchstabe kommt als Nächstes?',show:boxes([...s.slice(0,-1).map(x=>AL[x]),'?']),...m,why:p.t+' Tipp: Sag das Alphabet leise mit.'}}
+
+/* Figuren */
+const COL=['#ff6b4a','#1f8a9a','#f2b632'],SH=['kreis','quadrat','dreieck','raute'];
+const POS={1:[[0,0]],2:[[-20,0],[20,0]],3:[[-20,14],[20,14],[0,-18]],4:[[-17,-17],[17,-17],[-17,17],[17,17]],5:[[-20,-20],[20,-20],[0,0],[-20,20],[20,20]],6:[[-24,-14],[0,-14],[24,-14],[-24,14],[0,14],[24,14]]};
+function shp(t,x,y,s,f,c){const st=`fill="${f?c:'none'}" stroke="${c}" stroke-width="4" stroke-linejoin="round"`;
+ const P=a=>`<polygon points="${a.map(p=>(x+p[0]*s)+','+(y+p[1]*s)).join(' ')}" ${st}/>`;
+ if(t=='kreis')return`<circle cx="${x}" cy="${y}" r="${s*.9}" ${st}/>`;
+ if(t=='quadrat')return`<rect x="${x-s*.8}" y="${y-s*.8}" width="${s*1.6}" height="${s*1.6}" ${st}/>`;
+ if(t=='dreieck')return P([[0,-1],[.95,.75],[-.95,.75]]);
+ if(t=='raute')return P([[0,-1],[.7,0],[0,1],[-.7,0]]);
+ return P([[0,-1],[.85,-.05],[.32,-.05],[.32,1],[-.32,1],[-.32,-.05],[-.85,-.05]])}
+const drawF=f=>`<svg class="fg" viewBox="-50 -50 100 100"><g transform="rotate(${f.rot})">${POS[f.n].map(p=>shp(f.sh,p[0],p[1],f.n==1?32:12,f.fill,COL[f.col])).join('')}</g></svg>`;
+const F=(sh,n,rot,fill,col)=>({sh,n,rot:((rot%360)+360)%360,fill,col});
+const fk=f=>[f.sh,f.n,f.sh=='kreis'&&f.n==1?0:f.rot,f.fill,f.col].join();
+const FP=[
+ [1,()=>{const sh=pick(SH),st=r(1,2),c=r(0,2);return{s:[0,1,2,3,4].map(i=>F(sh,st+i,0,1,c)),t:'Es kommt jedes Mal eine Figur dazu.',p:['n']}}],
+ [1,()=>{const [a,b]=shuffle(SH),c=r(0,2);return{s:[0,1,2,3,4,5].map(i=>F(i%2?b:a,1,0,1,c)),t:'Zwei Formen wechseln sich ab.',p:['sh']}}],
+ [2,()=>{const st=pick([45,90]),r0=pick([0,90,180]);return{s:[0,1,2,3,4,5].map(i=>F('pfeil',1,r0+i*st,1,1)),t:'Der Pfeil dreht sich jedes Mal ein Stück im Uhrzeigersinn ('+(st==90?'Viertel':'Achtel')+'-Drehung).',p:['rot']}}],
+ [2,()=>{const o=shuffle(SH).slice(0,3),c=r(0,2);return{s:[0,1,2,3,4,5].map(i=>F(o[i%3],1,0,1,c)),t:'Drei Formen wiederholen sich immer in derselben Reihenfolge.',p:['sh']}}],
+ [3,()=>{const [a,b]=shuffle(SH);return{s:[0,1,2,3,4,5].map(i=>F(i%2?b:a,1,0,1,i%3)),t:'Die Form wechselt zwischen zwei, die Farbe läuft durch drei Farben.',p:['sh','col']}}],
+ [3,()=>{const r0=pick([0,90]);return{s:[0,1,2,3,4,5].map(i=>F('pfeil',1,r0+i*90,i%2?0:1,0)),t:'Der Pfeil dreht sich um eine Vierteldrehung, und er ist abwechselnd voll und leer.',p:['rot','fill']}}],
+ [4,()=>{const [a,b]=shuffle(SH);return{s:[0,1,2,3,4,5].map(i=>F(i%2?b:a,i+1,0,1,1)),t:'Jedes Mal eine Figur mehr – und die Form wechselt ab.',p:['n','sh']}}],
+ [4,()=>{const r0=pick([0,180]);return{s:[0,1,2,3,4,5].map(i=>F('dreieck',1,r0-i*90,1,i%3)),t:'Das Dreieck dreht sich gegen den Uhrzeigersinn, die Farbe wechselt durch drei Farben.',p:['rot','col']}}],
+ [5,()=>{return{s:[0,1,2,3,4,5].map(i=>F('pfeil',1,45*i*(i+1)/2,i%2?0:1,1)),t:'Die Drehung wird jedes Mal größer: erst 1 Achtel, dann 2, dann 3 … Dazu wechseln voll und leer.',p:['rot','fill']}}],
+ [5,()=>{const o=shuffle(SH).slice(0,3);return{s:[0,1,2,3,4,5].map(i=>F(o[i%3],2,0,i%2,i%2?2:0)),t:'Drei Formen im Wechsel, dazu wechseln Farbe und Füllung bei jedem Schritt.',p:['sh','col','fill']}}]
+];
+function mut(f,p){const g={...f};
+ if(p=='n')g.n=Math.max(1,Math.min(6,f.n+pick([-1,1])));
+ if(p=='rot')g.rot=(f.rot+pick([45,90,180,270,315]))%360;
+ if(p=='sh')g.sh=pick(SH.filter(x=>x!=f.sh));
+ if(p=='col')g.col=(f.col+r(1,2))%3;
+ if(p=='fill')g.fill=1-f.fill;return g}
+function genFig(L){const p=pool(FP,L)(),a=p.s[p.s.length-1],seen=new Set([fk(a)]),d=[];
+ for(let t=0;t<80&&d.length<3;t++){const pp=Math.random()<.8?pick(p.p):pick(['col','fill']);const g=mut(a,pp);if(g.sh=='pfeil'||a.sh!='pfeil'){if(a.sh=='pfeil'&&pp=='sh')continue}const k=fk(g);if(!seen.has(k)){seen.add(k);d.push(g)}}
+ const all=shuffle([a,...d]);
+ return{ask:'Welche Figur kommt als Nächstes?',show:'<div class="row">'+p.s.slice(0,-1).map(f=>'<div class="fbox">'+drawF(f)+'</div>').join('')+'<div class="fbox q">?</div></div>',opts:all.map(drawF),ai:all.indexOf(a),why:p.t}}
+
+/* Raumvorstellung */
+const norm=c=>{const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(p=>[p[0]-mx,p[1]-my]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+const key=c=>norm(c).map(p=>p.join(',')).join(';');
+const rot=c=>c.map(([x,y])=>[y,-x]),mir=c=>c.map(([x,y])=>[-x,y]);
+const rots=c=>{const o=[c];for(let i=0;i<3;i++)o.push(rot(o[i]));return o};
+function poly(k){const c=[[0,0]];while(c.length<k){const [x,y]=pick(c),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]),n=[x+dx,y+dy];if(!c.some(p=>p[0]==n[0]&&p[1]==n[1]))c.push(n)}return c}
+function drawP(c){const n=norm(c),w=Math.max(...n.map(p=>p[0]))+1,h=Math.max(...n.map(p=>p[1]))+1,ox=(4-w)*10,oy=(4-h)*10;
+ return'<svg class="fg" style="max-width:96px;margin:auto" viewBox="-4 -4 88 88">'+n.map(([x,y])=>`<rect x="${ox+x*20}" y="${oy+y*20}" width="20" height="20" rx="3" fill="#ff6b4a" stroke="#b8432b" stroke-width="2"/><rect x="${ox+x*20+4}" y="${oy+y*20+4}" width="7" height="3" rx="1.5" fill="#ffd3c6"/>`).join('')+'</svg>'}
+function genRaum(L){const k=[4,5,5,6,7][L-1];
+ for(let t=0;t<400;t++){const c=poly(k),n=norm(c);if(Math.max(...n.map(p=>p[0]))>3||Math.max(...n.map(p=>p[1]))>3)continue;
+  const R=rots(c),RK=R.map(key),M=uniq(rots(mir(c)).map(key));if(M.some(m=>RK.includes(m))||M.length<3)continue;
+  const ok=R[r(1,3)],md=shuffle(rots(mir(c)).filter((m,i,a)=>a.findIndex(z=>key(z)==key(m))==i)).slice(0,3);
+  const all=shuffle([ok,...md]);
+  return{ask:'Welche Figur ist dieselbe – nur gedreht, nicht gespiegelt?',show:'<div class="row"><div class="fbox" style="width:120px">'+drawP(c)+'</div></div>',opts:all.map(drawP),ai:all.indexOf(ok),why:'Die anderen drei sind gespiegelt – wie dein linker und dein rechter Handschuh. Tipp: Merk dir eine besondere Ecke und dreh sie in Gedanken mit.'}}
+ return genRaum(Math.max(1,L-1))}
+
+/* Gemeinsamkeiten */
+const CAT=[[1,'Obst','Apfel Birne Kirsche Pflaume Banane Mango'],[1,'Gemüse','Möhre Gurke Lauch Brokkoli Spinat Kohl'],[1,'Werkzeuge','Hammer Säge Zange Schraubenzieher Bohrer Feile'],
+ [1,'Musikinstrumente','Geige Trommel Flöte Klavier Gitarre Trompete'],[1,'Vögel','Amsel Adler Pinguin Strauß Taube Eule'],[1,'Fahrzeuge','Fahrrad Bus Zug Roller Lastwagen Straßenbahn'],
+ [1,'Möbel','Tisch Stuhl Schrank Sofa Regal Bett'],[1,'Kleidung','Hose Jacke Mütze Pullover Schal Socke'],[2,'Säugetiere','Hund Pferd Wal Fledermaus Elefant Maus'],
+ [2,'Gewässer','Fluss See Meer Teich Bach Ozean'],[2,'Wetter','Regen Schnee Hagel Nebel Gewitter Sturm'],[2,'Berufe','Bäckerin Arzt Lehrerin Pilot Gärtner Polizistin'],
+ [3,'Planeten','Mars Venus Jupiter Saturn Merkur Neptun'],[3,'Insekten','Biene Ameise Käfer Mücke Libelle Schmetterling'],[4,'Metalle','Eisen Kupfer Gold Silber Zinn Aluminium'],
+ [4,'Zeitangaben','Sekunde Minute Stunde Woche Monat Jahr'],[4,'Längenmaße','Meter Zentimeter Kilometer Millimeter'],[5,'Hauptstädte','Berlin Paris Rom Madrid Wien Warschau'],
+ [5,'Gefühle','Freude Wut Angst Trauer Stolz Neugier']].map(c=>({l:c[0],n:c[1],w:c[2].split(' ')}));
+const PAIR=[['Auge','Ohr','Sinnesorgane','Knochen|Muskeln|Werkzeuge'],['Uhr','Kalender','zeigen die Zeit an','messen die Temperatur|sind aus Holz|machen Musik'],
+ ['Biene','Schmetterling','Insekten','Vögel|Säugetiere|Fische'],['Brief','E-Mail','Nachrichten','Bücher|Bilder|Pakete'],['Schere','Messer','können schneiden','können kleben|können messen|können malen'],
+ ['Sonne','Lampe','geben Licht','geben Wasser|machen Musik|sind kalt'],['Hafen','Bahnhof','dort fahren Verkehrsmittel ab','dort wohnt man|dort kauft man Kleidung|dort wächst Getreide'],
+ ['Wal','Hai','leben im Meer','sind Fische|legen Eier|haben Fell'],['Gedicht','Lied','haben Strophen','haben Räder|kann man essen|sind immer lang'],
+ ['Fieber','Husten','Krankheitszeichen','Medikamente|Gefühle|Wetter'],['Ei','Samen','daraus entsteht neues Leben','sind aus Plastik|sind immer rund|sind Gemüse'],
+ ['Mond','Erde','Himmelskörper','Sterne|Planeten|Galaxien'],['Thermometer','Waage','Messgeräte','Spielzeuge|Musikinstrumente|Fahrzeuge'],
+ ['Brücke','Tunnel','helfen über oder durch Hindernisse','sind Gebäude zum Wohnen|sind Gewässer|sind Fahrzeuge'],['Lineal','Zollstock','messen Längen','messen Gewicht|messen Zeit|zeichnen Kreise'],
+ ['Fluss','Straße','sind lange Wege für Verkehr oder Wasser','sind immer gerade|sind aus Stein|sind künstlich gebaut']];
+function genGem(L){const cs=CAT.filter(c=>c.l<=L),ty=L>=3&&Math.random()<.4?2:r(0,1);
+ if(ty==2){const p=pick(PAIR),m=mc(p[2],p[3].split('|'));return{ask:'Was haben diese beiden gemeinsam?',show:'<div class="row"><span class="chip">'+p[0]+'</span><span class="chip">'+p[1]+'</span></div>',...m,txt:true,why:p[0]+' und '+p[1]+': '+p[2]+'.'}}
+ const c=pick(cs),w=shuffle(c.w).slice(0,ty?3:3);
+ if(ty==0){const m=mc(c.n,shuffle(cs.filter(x=>x!=c)).map(x=>x.n));return{ask:'Was haben diese drei gemeinsam?',show:'<div class="row">'+w.map(x=>'<span class="chip">'+x+'</span>').join('')+'</div>',...m,txt:true,why:'Alle drei gehören zu: '+c.n+'.'}}
+ const o=pick(cs.filter(x=>x!=c)),odd=pick(o.w.filter(x=>!c.w.includes(x))),all=shuffle([...w,odd]);
+ return{ask:'Welches Wort passt nicht dazu?',show:'',opts:all,ai:all.indexOf(odd),txt:true,why:odd+' gehört zu „'+o.n+'“, die anderen drei zu „'+c.n+'“.'}}
+
+/* Wissen */
+const QZ=[[1,'Wie viele Beine hat eine Spinne?','8|6|10|4'],[1,'Wie heißt die Hauptstadt von Deutschland?','Berlin|Hamburg|München|Bonn'],[1,'Woraus machen Bienen Honig?','Blütennektar|Baumrinde|Regenwasser|Blättern'],
+ [1,'Wie viele Minuten hat eine Stunde?','60|100|30|24'],[1,'Welche Farbe entsteht aus Blau und Gelb?','Grün|Lila|Orange|Braun'],[1,'Wie nennt man gefrorenes Wasser?','Eis|Dampf|Tau|Nebel'],
+ [1,'Welcher Monat hat die wenigsten Tage?','Februar|April|Juni|November'],[1,'Wie viele Flächen hat ein Würfel?','6|4|8|12'],[2,'Welches dieser Tiere ist ein Säugetier?','Delfin|Hai|Forelle|Krokodil'],
+ [2,'Welcher ist der größte Planet unseres Sonnensystems?','Jupiter|Mars|Erde|Venus'],[2,'Wie viele Tage hat ein Schaltjahr?','366|365|364|360'],[2,'Durch welche Stadt fließt die Spree?','Berlin|Köln|Dresden|Frankfurt am Main'],
+ [2,'Welches Gas brauchen wir zum Atmen?','Sauerstoff|Helium|Kohlendioxid|Wasserstoff'],[2,'In welcher Himmelsrichtung geht die Sonne auf?','Osten|Westen|Norden|Süden'],[2,'Welcher Ozean liegt zwischen Europa und Amerika?','Atlantik|Pazifik|Indischer Ozean|Nordpolarmeer'],
+ [3,'Wie heißt der höchste Berg Deutschlands?','Zugspitze|Brocken|Feldberg|Watzmann'],[3,'Welches Bundesland liegt rund um Berlin?','Brandenburg|Sachsen|Bayern|Thüringen'],[3,'Wie viele Bundesländer hat Deutschland?','16|12|14|18'],
+ [3,'Welches Organ pumpt das Blut durch den Körper?','Herz|Lunge|Leber|Magen'],[3,'Bei wie viel Grad Celsius kocht Wasser?','100|50|80|150'],[3,'Welcher Planet ist der Sonne am nächsten?','Merkur|Venus|Mars|Erde'],
+ [3,'Welches ist das größte Tier der Erde?','Blauwal|Elefant|Giraffe|Weißer Hai'],[3,'Was ist schwerer: ein Kilo Federn oder ein Kilo Steine?','beide gleich|die Steine|die Federn|kommt aufs Wetter an'],
+ [3,'Wie viele Spieler einer Fußballmannschaft stehen auf dem Feld?','11|10|9|12'],[4,'Wie viele Sekunden hat eine Stunde?','3600|360|600|6000'],[4,'Welche Stadt liegt an der Elbe?','Dresden|Köln|München|Stuttgart'],
+ [4,'Welcher Kontinent ist der größte?','Asien|Afrika|Europa|Australien'],[4,'Welche Sprache spricht man in Brasilien?','Portugiesisch|Spanisch|Englisch|Französisch'],[4,'Was misst ein Barometer?','Luftdruck|Temperatur|Windstärke|Regenmenge'],
+ [4,'Wie viele Ecken hat ein Sechseck?','6|5|8|7'],[4,'Welches Tier hält Winterschlaf?','Igel|Fuchs|Reh|Wildschwein'],[5,'Wie heißt die Hauptstadt von Polen?','Warschau|Krakau|Danzig|Breslau'],
+ [5,'Welches Metall ist bei Zimmertemperatur flüssig?','Quecksilber|Eisen|Blei|Zinn'],[5,'Welcher Fluss fließt durch Wien?','Donau|Rhein|Elbe|Oder'],[5,'Wie heißt unsere Galaxie?','Milchstraße|Andromeda|Orion|Sonnensystem'],
+ [5,'Was ist ein Pflanzenfresser?','Kuh|Löwe|Wolf|Hai'],[5,'Wie viele Zentimeter hat ein Meter?','100|10|1000|50']];
+function genWis(L){const q=pick(QZ.filter(x=>x[0]<=L&&x[0]>=L-2)),o=q[2].split('|'),m=mc(o[0],o.slice(1));return{ask:q[1],show:'',...m,txt:true,why:'Richtig ist: '+o[0]+'.'}}
+
+/* Zeitspiele */
+function genRech(L){let a;
+ if(L==1)a=[r(1,9),r(1,9)];else if(L==2)a=[r(1,9),r(1,9),r(1,9)];else if(L==3)a=[r(11,49),r(2,9)];else if(L==4)a=[r(11,49),r(11,39)];else a=[r(2,9),r(2,9),r(2,9),r(2,9)];
+ return{q:'<div class="big">'+a.join(' + ')+'</div>',ans:String(a.reduce((x,y)=>x+y,0))}}
+function genVgl(L){const n=L+2,a=Array.from({length:n},(_,i)=>i?r(0,9):r(1,9));let b=a.slice();const same=Math.random()<.5;
+ if(!same){if(Math.random()<.5){const i=r(0,n-1);b[i]=(b[i]+r(1,8))%10;if(i==0&&b[0]==0)b[0]=1}else{const i=r(0,n-2);if(b[i]==b[i+1])b[i+1]=(b[i+1]+1)%10;else[b[i],b[i+1]]=[b[i+1],b[i]]}}
+ return{q:'<div class="cmp">'+a.join('')+'</div><div class="cmp">'+b.join('')+'</div>',ans:a.join()==b.join()?'gleich':'verschieden'}}
+const WP=['Tiere, die mit B anfangen','Wörter, die mit S anfangen','Dinge, die rund sind','Dinge in der Küche','Tiere, die fliegen können','Dinge, die rot sind','Wörter, die mit T anfangen','Essen, das man roh essen kann','Dinge, die man im Schwimmbad findet','Wörter, die auf -ung enden','Berufe','Dinge aus Holz','Wörter mit „ei“ darin','Tiere im Wasser','Wörter, die mit M anfangen','Dinge, die Krach machen'];
+
+const GAMES=[
+ {id:'zahl',t:'Zahlenreihen',d:'Finde die Regel und setze die Reihe fort.',ico:'2 4 ?',k:'quiz',gen:genZahl},
+ {id:'buch',t:'Buchstabenreihen',d:'Welcher Buchstabe kommt als Nächstes?',ico:'A C ?',k:'quiz',gen:genBuch},
+ {id:'fig',t:'Figurenreihen',d:'Formen drehen, wechseln, werden mehr.',ico:'<svg width="40" height="40" viewBox="-50 -50 100 100">'+shp('pfeil',0,0,34,1,'#1f8a9a')+'</svg>',k:'quiz',gen:genFig},
+ {id:'raum',t:'Dreh-Detektiv',d:'Gedreht oder gespiegelt? Training fürs Raumdenken.',ico:'<svg width="40" height="40" viewBox="0 0 60 60"><rect x="5" y="5" width="16" height="16" fill="#ff6b4a"/><rect x="5" y="22" width="16" height="16" fill="#ff6b4a"/><rect x="5" y="39" width="16" height="16" fill="#ff6b4a"/><rect x="22" y="39" width="16" height="16" fill="#ff6b4a"/></svg>',k:'quiz',gen:genRaum},
+ {id:'gem',t:'Was gehört zusammen?',d:'Oberbegriffe, Gemeinsamkeiten, Was passt nicht?',ico:'A=B',k:'quiz',gen:genGem},
+ {id:'wis',t:'Wissenskiste',d:'Kleine Fragen über die Welt.',ico:'?',k:'quiz',gen:genWis},
+ {id:'rech',t:'Rechenflitzer',d:'Wie viele Plusaufgaben schaffst du in 90 Sekunden?',ico:'7+5',k:'speed',dur:90,gen:genRech,pad:true},
+ {id:'vgl',t:'Zahlen-Adlerauge',d:'Sind die beiden Zahlen gleich? 60 Sekunden.',ico:'38 83',k:'speed',dur:60,gen:genVgl},
+ {id:'wort',t:'Wörter-Wirbel',d:'Eine Minute: so viele Wörter wie möglich sagen.',ico:'B…',k:'word'}
+];
+
+/* ---------- Insel ---------- */
+const UN=[[0,'palm',150],[8,'flowers'],[20,'palm',245],[40,'hut'],[65,'palm',115],[100,'tower'],[150,'boat'],[210,'palm',290],[280,'flag'],[370,'birds'],[480,'chest'],[620,'rainbow'],[800,'palm',95],[1000,'sun2']];
+const NAMES={palm:'eine Palme',flowers:'Blumen',hut:'eine Hütte',tower:'ein Leuchtturm',boat:'ein Segelboot',flag:'eine Fahne',birds:'Möwen',chest:'eine Schatzkiste',rainbow:'ein Regenbogen',sun2:'eine goldene Sonne'};
+function palm(x){return`<path d="M${x} 168 q4 -30 ${10} -58" stroke="#8a5a2b" stroke-width="6" fill="none" stroke-linecap="round"/>`+[-60,-15,25,70,160].map(a=>`<ellipse cx="${x+10}" cy="110" rx="22" ry="6" fill="var(--leaf)" transform="rotate(${a} ${x+10} 110) translate(16 0)"/>`).join('')+`<circle cx="${x+7}" cy="114" r="3.5" fill="#6b4220"/><circle cx="${x+13}" cy="115" r="3.5" fill="#6b4220"/>`}
+function island(p){const has=n=>UN.some(u=>u[1]==n&&p>=u[0]);let s='';
+ s+=`<rect width="400" height="230" fill="var(--sky)"/>`;
+ if(has('rainbow'))s+=['#ff6b4a','#f2b632','#2f9e5b','#1f8a9a'].map((c,i)=>`<path d="M60 160 A140 120 0 0 1 340 160" stroke="${c}" stroke-width="7" fill="none" opacity=".75" transform="translate(${i*7} ${i*7}) scale(${1-i*.035})"/>`).join('');
+ s+=`<circle cx="340" cy="45" r="${has('sun2')?26:20}" fill="${has('sun2')?'#ffcf3a':'#f9d976'}"/>`;
+ if(has('birds'))s+='<path d="M90 50 q6 -6 12 0 q6 -6 12 0 M140 35 q5 -5 10 0 q5 -5 10 0" stroke="var(--ink)" stroke-width="2" fill="none"/>';
+ s+=`<rect y="160" width="400" height="70" fill="var(--sea)"/><path class="wave" d="M0 175 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>`;
+ s+=`<ellipse cx="200" cy="168" rx="150" ry="22" fill="var(--sand)"/><ellipse cx="200" cy="160" rx="95" ry="20" fill="var(--leaf)" opacity=".85"/>`;
+ if(has('tower'))s+='<polygon points="62,165 70,95 82,95 90,165" fill="#fff"/><polygon points="66,140 86,140 88,152 64,152" fill="#ff6b4a"/><polygon points="68,115 84,115 85,127 67,127" fill="#ff6b4a"/><rect x="68" y="84" width="16" height="12" fill="#f2b632"/><polygon points="66,84 86,84 76,74" fill="#ff6b4a"/>';
+ if(has('hut'))s+='<rect x="205" y="132" width="40" height="28" fill="#c58b4e"/><polygon points="198,134 225,112 252,134" fill="#8a5a2b"/><rect x="220" y="144" width="10" height="16" fill="#6b4220"/>';
+ if(has('flag'))s+='<line x1="185" y1="146" x2="185" y2="110" stroke="var(--ink)" stroke-width="2.5"/><polygon points="185,110 206,117 185,124" fill="#ff6b4a"/>';
+ UN.filter(u=>u[1]=='palm'&&p>=u[0]).forEach(u=>s+=palm(u[2]));
+ if(has('flowers'))s+=[[130,165,'#ff6b4a'],[270,166,'#f2b632'],[175,170,'#fff'],[310,170,'#ff6b4a']].map(f=>`<circle cx="${f[0]}" cy="${f[1]}" r="4" fill="${f[2]}"/>`).join('');
+ if(has('chest'))s+='<rect x="150" y="158" width="26" height="16" rx="2" fill="#8a5a2b"/><rect x="150" y="155" width="26" height="7" rx="3" fill="#a86d34"/><rect x="160" y="160" width="6" height="6" fill="#f2b632"/>';
+ if(has('boat'))s+='<g class="wave"><path d="M318 200 h56 l-10 14 h-36 z" fill="#8a5a2b"/><line x1="346" y1="200" x2="346" y2="160" stroke="var(--ink)" stroke-width="2"/><polygon points="348,162 348,198 374,198" fill="#fff"/></g>';
+ $('#isle').innerHTML=s;
+ const nx=UN.find(u=>u[0]>p);$('#next').textContent=nx?'Bei '+nx[0]+' Perlen kommt '+NAMES[nx[1]]+' dazu.':'Deine Insel ist komplett – du bist ein echter Inselprofi!'}
+
+/* ---------- Startseite ---------- */
+function home(){island(S.pearls);$('#pearls').textContent=S.pearls;$('#days').textContent=S.days.length;
+ const sug=GAMES.slice().sort((a,b)=>G(a.id).last-G(b.id).last).slice(0,2).map(g=>g.id);
+ $('#grid').innerHTML=GAMES.map(g=>{const s=G(g.id);return`<button class="game" data-id="${g.id}">${sug.includes(g.id)?'<span class="tag">Vorschlag</span>':''}<span class="ico">${g.ico}</span><span><h3>${g.t}</h3><p>${g.d}</p>${g.k=='word'?'':'<span class="dots" aria-label="Stufe '+s.lvl+'">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=s.lvl?'on':'')+'"></i>').join('')+'</span>'}</span></button>`}).join('');
+ $('#ptab').innerHTML='<div class="scroll"><table><tr><th>Spiel</th><th>Stufe</th><th>Runden</th><th>Treffer</th></tr>'+GAMES.map(g=>{const s=G(g.id);return`<tr><td>${g.t}</td><td class="n">${g.k=='word'?'–':s.lvl}</td><td class="n">${s.plays}</td><td class="n">${g.k=='word'?'Rekord '+s.best:s.tot?Math.round(s.right/s.tot*100)+' %':'–'}</td></tr>`}).join('')+'</table></div>';bkInfo()}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)start(GAMES.find(g=>g.id==b.dataset.id))});
+
+/* ---------- Spiel-Ablauf ---------- */
+let timer=null;
+const stage=()=>$('#stage');
+function close(){clearInterval(timer);$('#play').hidden=true;home()}
+$('#back').onclick=close;
+function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();S.pearls+=gain;const d=today();if(!S.days.includes(d))S.days.push(d);save();
+ stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg viewBox="0 0 400 230" style="width:100%;max-width:360px" id="mini"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
+island(S.pearls);$('#mini').innerHTML=$('#isle').innerHTML;
+ $('#again').onclick=()=>start(g);$('#home').onclick=close}
+function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#prog').innerHTML='';$('#play').scrollTop=0;
+ if(g.k=='quiz')quiz(g);else if(g.k=='speed')speedIntro(g);else word(g)}
+
+function quiz(g){const s=G(g.id),N=8;let i=0,ok=0;$('#prog').innerHTML='<i></i>'.repeat(N);
+ const next=()=>{if(i>=N){let m=ok+' von '+N+' auf Anhieb richtig.';if(ok>=7&&s.lvl<5){s.lvl++;m+=' Neue Stufe freigeschaltet: Stufe '+s.lvl+'!'}else if(ok<=3&&s.lvl>1)s.lvl--;s.right+=ok;s.tot+=N;return finish(g,ok+3,m)}
+  const q=g.gen(s.lvl);stage().innerHTML=`<div class="ask">${q.ask}</div>${q.show}<div class="opts">${q.opts.map((o,j)=>`<button class="opt${q.txt?' txt':''}" data-j="${j}">${o}</button>`).join('')}</div><div id="fb"></div>`;
+  let done=false;stage().querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;done=true;const j=+b.dataset.j,dot=$('#prog').children[i];
+   stage().querySelectorAll('.opt')[q.ai].classList.add('good');
+   if(j==q.ai){ok++;dot.className='ok';$('#fb').innerHTML=`<div class="fb"><b>${pick(['Genau!','Richtig!','Super erkannt!','Prima!'])}</b> ${q.why}</div>`}
+   else{b.classList.add('bad');dot.className='tr';$('#fb').innerHTML=`<div class="fb"><b>Fast!</b> ${q.why}</div>`}
+   $('#fb').insertAdjacentHTML('beforeend','<p style="text-align:center"><button class="btn" id="nx">Weiter</button></p>');$('#nx').focus();$('#nx').onclick=()=>{i++;next()}}};
+ next()}
+
+function speedIntro(g){const s=G(g.id);stage().innerHTML=`<div class="end"><p class="ask">${g.d}</p><p>Es zählt nur, was du schaffst – Fehler kosten nichts. Dein bisher bestes Ergebnis: ${s.best||'noch keins'}.</p><button class="btn" id="go">Los geht's</button></div>`;$('#go').onclick=()=>speed(g)}
+function speed(g){const s=G(g.id);let left=g.dur,ok=0,n=0,q,inp='',lock=false;
+ stage().innerHTML=`<div class="timer"><i id="tb" style="width:100%"></i></div><div id="sq"></div><div id="sa"></div>`;
+ const show=()=>{q=g.gen(s.lvl);inp='';$('#sq').innerHTML=q.q;$('#sa').innerHTML=g.pad?`<div class="cmp" id="in">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(x=>`<button data-k="${x}">${x}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" style="background:var(--coral);color:#fff">OK</button></div>`:`<div class="opts"><button class="opt txt" data-k="gleich">gleich</button><button class="opt txt" data-k="verschieden">verschieden</button></div>`};
+ const answer=a=>{n++;if(a===q.ans){ok++;show()}else{lock=true;$('#sq').insertAdjacentHTML('beforeend',`<p class="fb" style="text-align:center">Richtig wäre: <b>${q.ans}</b></p>`);setTimeout(()=>{lock=false;if(left>0)show()},900)}};
+ $('#sa').onclick=e=>{const b=e.target.closest('button');if(!b||lock||left<=0)return;const k=b.dataset.k;
+  if(!g.pad)return answer(k);if(k=='del')inp=inp.slice(0,-1);else if(k=='ok'){if(inp)answer(inp);return}else if(inp.length<3)inp+=k;$('#in').textContent=inp||' '};
+ show();timer=setInterval(()=>{left--;$('#tb').style.width=(left/g.dur*100)+'%';if(left<=0){clearInterval(timer);
+  const acc=n?ok/n:0;let m='Du hast '+ok+' Aufgaben richtig gelöst.';if(ok>s.best&&s.best)m+=' Das ist dein neuer Bestwert!';s.best=Math.max(s.best,ok);
+  if(acc>=.9&&ok>=(g.pad?14:16)&&s.lvl<5){s.lvl++;m+=' Nächstes Mal wird es etwas kniffliger (Stufe '+s.lvl+').'}else if(n>=4&&acc<.6&&s.lvl>1)s.lvl--;
+  s.right+=ok;s.tot+=n;finish(g,Math.max(3,Math.ceil(ok/2)),m)}},1000)}
+
+function word(g){const s=G(g.id),p=pick(WP);stage().innerHTML=`<div class="end"><p class="ask">Sag so viele wie möglich in einer Minute:</p><div class="cmp" style="letter-spacing:0;font-size:28px">${p}</div><p>Jemand anderes tippt für jedes Wort auf +1 – oder du selbst.</p><div class="row"><button class="btn" id="go">Start</button><button class="btn alt" id="oth">Andere Aufgabe</button></div></div>`;
+ $('#oth').onclick=()=>word(g);$('#go').onclick=()=>{let left=60,c=0;
+  stage().innerHTML=`<div class="timer"><i id="tb" style="width:100%"></i></div><div class="cmp" style="letter-spacing:0;font-size:24px">${p}</div><div class="big" id="cnt">0</div><button class="btn" id="pl" style="min-height:120px;font-size:32px">+1 Wort</button>`;
+  $('#pl').onclick=()=>{if(left>0)$('#cnt').textContent=++c};
+  timer=setInterval(()=>{left--;$('#tb').style.width=(left/60*100)+'%';if(left<=0){clearInterval(timer);s.best=Math.max(s.best,c);finish(g,Math.max(3,Math.ceil(c/2)),c+' Wörter in einer Minute – dein Kopf ist eine Wörterquelle!')}},1000)}}
+
+/* Sicherung */
+const enc=o=>{const g={};for(const k in o.g){const s=o.g[k];g[k]=[s.lvl,s.plays,s.right,s.tot,s.best]}
+ return'KI1:'+btoa(JSON.stringify([o.pearls,o.days.length,o.days[o.days.length-1]||'',g]))};
+const dec=t=>{const m=t.replace(/\s+/g,'').match(/KI1:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const a=JSON.parse(atob(m[1]));
+ if(!Array.isArray(a)||typeof a[0]!='number'||typeof a[3]!='object')throw 0;const g={};
+ for(const k in a[3]){const v=a[3][k].map(Number);g[k]={lvl:Math.min(5,Math.max(1,v[0]||1)),plays:v[1]||0,right:v[2]||0,tot:v[3]||0,best:v[4]||0,last:0}}
+ const n=Math.max(0,a[1]|0),days=Array.from({length:Math.max(0,n-1)},(_,i)=>'alt'+i);if(n)days.push(String(a[2]));
+ return{pearls:Math.max(0,a[0]|0),days,g,lastBk:Date.now()}};
+function bkInfo(){const l=S.lastBk,days=l?Math.floor((Date.now()-l)/864e5):null,el=$('#bkinfo');
+ const due=S.pearls>0&&(days===null||days>=30);
+ el.textContent=l?'Letzte Sicherung vor '+(days==0?'weniger als einem Tag':days==1?'1 Tag':days+' Tagen')+'.':'Noch keine Sicherung gemacht.';
+ if(due)el.textContent+=' Eine neue Sicherung wäre gut – dauert 10 Sekunden.';
+ el.className='bk'+(due?' warn':'');$('#bkdot').hidden=!due}
+$('#bksave').onclick=async()=>{S.lastBk=Date.now();save();const c=enc(S);$('#bkcode').value=c;$('#bkout').hidden=false;bkInfo();
+ const d=new Date();const txt='Knobelinsel-Sicherung vom '+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+' ('+S.pearls+' Perlen):\n'+c;
+ try{if(navigator.share){await navigator.share({title:'Knobelinsel-Sicherung',text:txt});$('#bkmsg').textContent='Geteilt.';return}}catch(e){if(e&&e.name=='AbortError')return}
+ $('#bkmsg').textContent='Tippe auf „Kopieren“ und füge den Code z. B. in Notizen ein.'};
+$('#bkcopy').onclick=async()=>{const t=$('#bkcode');try{await navigator.clipboard.writeText(t.value);$('#bkmsg').textContent='Kopiert!'}catch(e){t.focus();t.select();$('#bkmsg').textContent='Code ist markiert – jetzt kopieren.'}};
+$('#bkload').onclick=()=>{try{const o=dec($('#bkin').value);$('#bklmsg').innerHTML='Stand mit '+o.pearls+' Perlen laden? Der aktuelle Stand wird ersetzt. <button class="btn" id="bky">Ja</button> <button class="btn alt" id="bkn">Nein</button>';
+  $('#bky').onclick=()=>{S=o;save();$('#bkin').value='';$('#bklmsg').textContent='Geladen!';home()};$('#bkn').onclick=()=>$('#bklmsg').textContent=''}
+ catch(e){$('#bklmsg').textContent='Das sieht nicht nach einem gültigen Sicherungscode aus. Bitte die ganze Zeile ab „KI1:“ einfügen.'}};
+
+/* Zurücksetzen mit Rückfrage auf der Seite */
+$('#reset').onclick=()=>{$('#rq').innerHTML='Wirklich alles löschen? <button class="btn" id="ry">Ja</button> <button class="btn alt" id="rn">Nein</button>';
+ $('#ry').onclick=()=>{S={pearls:0,days:[],g:{}};save();$('#rq').innerHTML='';home()};$('#rn').onclick=()=>$('#rq').innerHTML=''};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#play').hidden)close()});
+home();
+}
+</script>
+</body>
+</html>
