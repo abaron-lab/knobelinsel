@@ -91,6 +91,26 @@ svg.fg{width:100%;max-width:76px;height:auto;display:block}
 @keyframes bob{50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}.game:hover{transform:none}}
 @media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stats{margin-bottom:8px}}
+
+/* Inselwelt und Spielauswahl */
+body{background:light-dark(#faf8ef,#10262d)}
+.hero{padding-block:clamp(24px,5vw,64px);background:linear-gradient(115deg,light-dark(#e1f4eb,#15363d),light-dark(#c2e9e9,#204650));border-bottom:1px solid var(--line)}
+.hero .wrap{grid-template-columns:1fr 1.12fr;align-items:center;gap:clamp(20px,5vw,72px)}
+.hero h1{font-size:clamp(40px,6.6vw,82px);letter-spacing:-.055em;color:light-dark(#164e50,#cdeee4)}
+.hero p{max-width:38ch}
+.stats{margin:18px 0 0}.stat{border-radius:99px;border:1px solid var(--line);font-size:16px}
+.island-frame{position:relative;overflow:hidden;border:5px solid var(--card);border-radius:32px;box-shadow:0 10px 24px #12313a15;background:var(--sky)}
+.hero .next{max-width:none;margin:0;padding:9px 16px;text-align:center;background:var(--card);font-weight:700}
+main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.game{padding:22px 16px;grid-template-columns:54px minmax(0,1fr);border:1px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.ico{width:54px;height:58px;background:light-dark(#dff1e8,#21453f);color:light-dark(#165d4a,#b8edd4)}
+.game:nth-child(3n+2) .ico{background:light-dark(#fff0cc,#514630);color:light-dark(#71471a,#ffe3a2)}
+.game:nth-child(3n) .ico{background:light-dark(#ffe7db,#513c37);color:light-dark(#903e29,#ffc6ae)}
+.tag{background:light-dark(#216655,#ace4cb);color:light-dark(#fff,#18372d)}
+.scroll{overflow-x:auto}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.hero .wrap,.grid{grid-template-columns:minmax(0,1fr)}.island-frame{max-width:460px;width:100%;margin:auto}.game{padding:15px 16px}.hero h1{font-size:clamp(40px,12vw,64px)}}
 </style>
 </head>
 <body>
@@ -104,7 +124,7 @@ svg.fg{width:100%;max-width:76px;height:auto;display:block}
         <div class="stat"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M10 2l2.4 5 5.6.6-4.2 3.8 1.2 5.6L10 14.2 5 17l1.2-5.6L2 7.6 7.6 7z" fill="#f2b632"/></svg><span id="days">0</span><small>Inseltage</small></div>
       </div>
     </div>
-    <div><svg class="isle" id="isle" viewBox="0 0 400 230" role="img" aria-label="Deine Insel"></svg><p class="next" id="next"></p></div>
+    <div class="island-frame"><svg class="isle" id="isle" viewBox="0 0 400 230" role="img" aria-label="Deine Insel"></svg><p class="next" id="next"></p></div>
   </div>
 </header>
 
@@ -313,16 +333,16 @@ const UN=[[0,'palm',150],[8,'flowers'],[20,'palm',245],[40,'hut'],[65,'palm',115
 const NAMES={palm:'eine Palme',flowers:'Blumen',hut:'eine Hütte',tower:'ein Leuchtturm',boat:'ein Segelboot',flag:'eine Fahne',birds:'Möwen',chest:'eine Schatzkiste',rainbow:'ein Regenbogen',sun2:'eine goldene Sonne'};
 function palm(x){return`<path d="M${x} 168 q4 -30 ${10} -58" stroke="#8a5a2b" stroke-width="6" fill="none" stroke-linecap="round"/>`+[-60,-15,25,70,160].map(a=>`<ellipse cx="${x+10}" cy="110" rx="22" ry="6" fill="var(--leaf)" transform="rotate(${a} ${x+10} 110) translate(16 0)"/>`).join('')+`<circle cx="${x+7}" cy="114" r="3.5" fill="#6b4220"/><circle cx="${x+13}" cy="115" r="3.5" fill="#6b4220"/>`}
 function island(p){const has=n=>UN.some(u=>u[1]==n&&p>=u[0]);let s='';
- s+=`<rect width="400" height="230" fill="var(--sky)"/>`;
+ s+=`<defs><linearGradient id="lagoon" x2="0" y2="1"><stop stop-color="#57c4c6"/><stop offset="1" stop-color="#168a9d"/></linearGradient></defs><rect width="400" height="230" fill="var(--sky)"/><path d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>`;
  if(has('rainbow'))s+=['#ff6b4a','#f2b632','#2f9e5b','#1f8a9a'].map((c,i)=>`<path d="M60 160 A140 120 0 0 1 340 160" stroke="${c}" stroke-width="7" fill="none" opacity=".75" transform="translate(${i*7} ${i*7}) scale(${1-i*.035})"/>`).join('');
  s+=`<circle cx="340" cy="45" r="${has('sun2')?26:20}" fill="${has('sun2')?'#ffcf3a':'#f9d976'}"/>`;
  if(has('birds'))s+='<path d="M90 50 q6 -6 12 0 q6 -6 12 0 M140 35 q5 -5 10 0 q5 -5 10 0" stroke="var(--ink)" stroke-width="2" fill="none"/>';
- s+=`<rect y="160" width="400" height="70" fill="var(--sea)"/><path class="wave" d="M0 175 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>`;
- s+=`<ellipse cx="200" cy="168" rx="150" ry="22" fill="var(--sand)"/><ellipse cx="200" cy="160" rx="95" ry="20" fill="var(--leaf)" opacity=".85"/>`;
+ s+=`<rect y="138" width="400" height="92" fill="url(#lagoon)"/><path class="wave" d="M0 175 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>`;
+ s+=`<image href="insel.png" x="14" y="23" width="372" height="186"/>`;
  if(has('tower'))s+='<polygon points="62,165 70,95 82,95 90,165" fill="#fff"/><polygon points="66,140 86,140 88,152 64,152" fill="#ff6b4a"/><polygon points="68,115 84,115 85,127 67,127" fill="#ff6b4a"/><rect x="68" y="84" width="16" height="12" fill="#f2b632"/><polygon points="66,84 86,84 76,74" fill="#ff6b4a"/>';
  if(has('hut'))s+='<rect x="205" y="132" width="40" height="28" fill="#c58b4e"/><polygon points="198,134 225,112 252,134" fill="#8a5a2b"/><rect x="220" y="144" width="10" height="16" fill="#6b4220"/>';
  if(has('flag'))s+='<line x1="185" y1="146" x2="185" y2="110" stroke="var(--ink)" stroke-width="2.5"/><polygon points="185,110 206,117 185,124" fill="#ff6b4a"/>';
- UN.filter(u=>u[1]=='palm'&&p>=u[0]).forEach(u=>s+=palm(u[2]));
+ UN.filter(u=>u[1]=='palm'&&u[0]>0&&p>=u[0]).forEach(u=>s+=palm(u[2]));
  if(has('flowers'))s+=[[130,165,'#ff6b4a'],[270,166,'#f2b632'],[175,170,'#fff'],[310,170,'#ff6b4a']].map(f=>`<circle cx="${f[0]}" cy="${f[1]}" r="4" fill="${f[2]}"/>`).join('');
  if(has('chest'))s+='<rect x="150" y="158" width="26" height="16" rx="2" fill="#8a5a2b"/><rect x="150" y="155" width="26" height="7" rx="3" fill="#a86d34"/><rect x="160" y="160" width="6" height="6" fill="#f2b632"/>';
  if(has('boat'))s+='<g class="wave"><path d="M318 200 h56 l-10 14 h-36 z" fill="#8a5a2b"/><line x1="346" y1="200" x2="346" y2="160" stroke="var(--ink)" stroke-width="2"/><polygon points="348,162 348,198 374,198" fill="#fff"/></g>';
