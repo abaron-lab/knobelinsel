@@ -28,3 +28,13 @@ Alle Bilder neu rendern (Kamera und Format WebP 800 × 460 mit Transparenz sind 
 Einzelnes Bild: `INSEL_NUR=1150` bzw. `INSEL_NUR=m-turtle` davorsetzen.
 `tools/inselbelohnungen_bauen.py` hat die Modelle ab 1150 Perlen und die Sonderschätze erzeugt;
 es muss nicht erneut ausgeführt werden.
+
+Für die Windanimation anschließend die Grundbilder und beweglichen Ebenen exportieren.
+Das Skript benötigt Pillow in Blenders Python-Umgebung. Es schreibt pro Inselstufe einen
+WebP-Atlas sowie die gemeinsamen Bildausschnitte und Drehpunkte nach `assets/island/wind/`.
+
+    blender -b knobelinsel.blend --python-exit-code 1 -P tools/wind_rendern.py
+
+Die Treffermasken der Belohnungen nach Änderungen an Szene oder Kamera neu exportieren.
+
+    blender -b knobelinsel.blend --python-exit-code 1 -P tools/insel_treffer_rendern.py
