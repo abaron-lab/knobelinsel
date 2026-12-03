@@ -745,7 +745,7 @@ function enableIslandMotion(target, waterline, stage, treasureLayer) {
     }
 
     let rings;
-    if (y >= waterline) {
+    if (!hit && y >= waterline) {
       waterFeedback.insertAdjacentHTML('beforeend', `
         <g class="isle-rings" transform="translate(${x} ${y})" fill="none" stroke="#e5fff7">
           <ellipse rx="15" ry="5.5"/><ellipse rx="10" ry="3.5"/>
