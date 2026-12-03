@@ -14,8 +14,17 @@ Der Spielstand liegt nur auf dem Gerät. Sicherung: Elternbereich → „Fortsch
 
 ## Inselmodelle in Blender
 
-`knobelinsel.blend` enthält die Startinsel und eine Sammlung pro Freischaltstufe.
-Zum Rendern einer Stufe im Outliner die Sammlungen oberhalb des gewünschten
-Perlenstands für das Rendering ausblenden. Die Kamera und das Ausgabeformat
-(WebP mit Transparenz, 800 × 460 Pixel) sind in der Szene eingestellt.
-Den Render unter `assets/island/<Perlenstand>.webp` speichern.
+`knobelinsel.blend` (Blender 4.3) enthält die Startinsel und eine Sammlung pro Belohnung:
+
+- `NNNN Perlen · …` – Stufen der Perlenkette (25 Stufen bis 3550 Perlen). Jede Stufe wird als
+  Gesamtbild gerendert: `assets/island/<Perlenstand>.webp` enthält alle Stufen bis dahin.
+- `Sonder <id> · …` – Sonderschätze für Meilensteine. Sie werden als eigene, transparente Ebene
+  gerendert (`assets/island/m-<id>.webp`) und in der App über das Inselbild gelegt.
+
+Alle Bilder neu rendern (Kamera und Format WebP 800 × 460 mit Transparenz sind in der Szene eingestellt):
+
+    blender -b knobelinsel.blend -P tools/insel_rendern.py
+
+Einzelnes Bild: `INSEL_NUR=1150` bzw. `INSEL_NUR=m-turtle` davorsetzen.
+`tools/inselbelohnungen_bauen.py` hat die Modelle ab 1150 Perlen und die Sonderschätze erzeugt;
+es muss nicht erneut ausgeführt werden.

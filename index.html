@@ -143,6 +143,7 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
   <ul>
     <li><b>Weniger ist mehr:</b> 2–3 Mal pro Woche 10–15 Minuten reichen völlig. Lieber aufhören, solange es Spaß macht.</li>
     <li><b>Die Schwierigkeit passt sich an:</b> Jedes Spiel hat 7 Stufen und startet auf Stufe 2 (Niveau Klasse 3). Stufe 5 entspricht etwa dem Ziel Ende Klasse 4, Stufe 6–7 ist Reserve nach oben. Wer fast alles richtig hat, steigt auf; wer oft danebenliegt, bekommt wieder leichtere Aufgaben – ohne Hinweis darauf.</li>
+    <li><b>Belohnungen über das ganze Jahr:</b> Die Insel wächst in 25 Stufen bis 3550 Perlen. Bei 2–3 Runden an 2–3 Tagen pro Woche reicht das etwa bis zum Test im Januar 2028. Dazu gibt es 7 Sonderschätze für Meilensteine: regelmäßiges Spielen (20 und 50 Tage), alle Spiele ausprobiert und Stufe 5 in den neuen Testaufgaben.</li>
     <li><b>Kein Druck eingebaut:</b> Es gibt keine Bestenliste, keine Serien, die abreißen, und Perlen gibt es auch fürs Mitmachen. Bei Fehlern erklärt die App die Regel.</li>
     <li><b>Laut denken lassen:</b> „Wie bist du drauf gekommen?“ trainiert mehr als jede weitere Aufgabe.</li>
     <li><b>Offline ergänzen:</b> Vorlesen und Lesen (Wortschatz), Tangram und LEGO nach Plan (Raum), Kinderlexikon und Museumsbesuche (Wissen), Knobelaufgaben der Mathe-Olympiade Klasse 3/4.</li>
@@ -468,7 +469,31 @@ const islandRewards = [
   [620, 'ein Regenbogen'],
   [800, 'eine Palme'],
   [1000, 'eine goldene Sonne'],
+  [1150, 'Muscheln und ein Seestern'],
+  [1300, 'ein Lagerfeuer'],
+  [1500, 'eine kleine Nachbarinsel'],
+  [1700, 'ein Steg zur Nachbarinsel'],
+  [1900, 'eine Palme auf der Nachbarinsel'],
+  [2100, 'ein Zelt'],
+  [2300, 'ein Delfin'],
+  [2550, 'eine Windmühle'],
+  [2800, 'ein Ruderboot'],
+  [3050, 'ein Heißluftballon'],
+  [3300, 'ein Fernrohr'],
+  [3550, 'ein Feuerwerk'],
 ];
+
+/* Sonderschätze: gibt es für Meilensteine, nicht für Perlen. Einmal verdient, bleiben sie. */
+const SPECIAL = [
+  {id:'kite',   t:'ein Drachen',              hint:'Probiere alle Spiele einmal aus.',          ok:()=>GAMES.every(g=>G(g.id).plays>0)},
+  {id:'turtle', t:'eine Schildkröte',         hint:'Spiele an 20 verschiedenen Tagen.',        ok:()=>S.days.length>=20},
+  {id:'mosaic', t:'ein Mosaik-Floß',          hint:'Erreiche Stufe 5 in der Muster-Matrix.',   ok:()=>G('mat').lvl>=5},
+  {id:'buoys',  t:'vier Bojen – eine passt nicht', hint:'Erreiche Stufe 5 bei „Wer passt nicht?“.', ok:()=>G('odd').lvl>=5},
+  {id:'bottle', t:'eine Flaschenpost',        hint:'Erreiche Stufe 5 bei „Passt wie …“.',      ok:()=>G('ana').lvl>=5},
+  {id:'whales', t:'eine Walfamilie',          hint:'Spiele an 50 verschiedenen Tagen.',        ok:()=>S.days.length>=50},
+  {id:'crown',  t:'eine Krone für den Leuchtturm', hint:'Erreiche in einem Spiel Stufe 7.',     ok:()=>GAMES.some(g=>g.k!='word'&&G(g.id).lvl>=7)},
+];
+function checkSpecial(){S.ms=S.ms||[];const neu=SPECIAL.filter(m=>!S.ms.includes(m.id)&&m.ok());neu.forEach(m=>S.ms.push(m.id));if(neu.length)save();return neu}
 
 function island(pearls, target = $('#isle')) {
   const nextIndex = islandRewards.findIndex(([threshold]) => threshold > pearls);
@@ -484,20 +509,23 @@ function island(pearls, target = $('#isle')) {
     </defs>
     <rect width="400" height="230" fill="var(--sky)"/>
     <path d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>
-    ${next ? '<circle cx="340" cy="45" r="20" fill="#f9d976"/>' : ''}
+    ${pearls < 1000 ? '<circle cx="340" cy="45" r="20" fill="#f9d976"/>' : ''}
     <rect y="138" width="400" height="92" fill="url(#${lagoon})"/>
     <path class="wave" d="M0 175 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>
     <image href="assets/island/${unlocked}.webp" width="400" height="230"/>
+    ${(S.ms||[]).map(id => `<image href="assets/island/m-${id}.webp" width="400" height="230"/>`).join('')}
   `;
   if (target.id === 'isle') {
-    $('#next').textContent = next
+    const have = (S.ms||[]).length, tip = SPECIAL.find(m => !(S.ms||[]).includes(m.id));
+    $('#next').innerHTML = (next
       ? `Bei ${next[0]} Perlen kommt ${next[1]} dazu.`
-      : 'Deine Insel ist komplett – du bist ein echter Inselprofi!';
+      : 'Deine Insel ist komplett – du bist ein echter Inselprofi!')
+      + `<br><small>Sonderschätze: ${have} von ${SPECIAL.length}${tip ? ' · Nächster: ' + tip.hint : ''}</small>`;
   }
 }
 
 /* ---------- Startseite ---------- */
-function home(){island(S.pearls);$('#pearls').textContent=S.pearls;$('#days').textContent=S.days.length;
+function home(){checkSpecial();island(S.pearls);$('#pearls').textContent=S.pearls;$('#days').textContent=S.days.length;
  const sug=GAMES.slice().sort((a,b)=>G(a.id).last-G(b.id).last).slice(0,2).map(g=>g.id);
  $('#grid').innerHTML=GAMES.map(g=>{const s=G(g.id);return`<button class="game" data-id="${g.id}">${sug.includes(g.id)?'<span class="tag">Vorschlag</span>':''}<span class="ico">${g.ico}</span><span><h3>${g.t}</h3><p>${g.d}</p>${g.k=='word'?'':'<span class="dots" aria-label="Stufe '+s.lvl+'">'+Array.from({length:MAX},(_,i)=>i+1).map(i=>'<i class="'+(i<=s.lvl?'on':'')+'"></i>').join('')+'</span>'}</span></button>`}).join('');
  $('#ptab').innerHTML='<div class="scroll"><table><tr><th>Spiel</th><th>Stufe</th><th>Runden</th><th>Treffer</th></tr>'+GAMES.map(g=>{const s=G(g.id);return`<tr><td>${g.t}</td><td class="n">${g.k=='word'?'–':s.lvl}</td><td class="n">${s.plays}</td><td class="n">${g.k=='word'?'Rekord '+s.best:s.tot?Math.round(s.right/s.tot*100)+' %':'–'}</td></tr>`}).join('')+'</table></div>';bkInfo()}
@@ -508,7 +536,8 @@ let timer=null;
 const stage=()=>$('#stage');
 function close(){clearInterval(timer);$('#play').hidden=true;home()}
 $('#back').onclick=close;
-function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();S.pearls+=gain;const d=today();if(!S.days.includes(d))S.days.push(d);save();
+function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();const before=S.pearls;S.pearls+=gain;const d=today();if(!S.days.includes(d))S.days.push(d);save();
+ const neu=[...islandRewards.filter(([t])=>t>before&&t<=S.pearls).map(r=>r[1]),...checkSpecial().map(m=>m.t)];if(neu.length)msg+=' <b>Neu auf deiner Insel: '+neu.join(', ')+'!</b>';
  stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg viewBox="0 0 400 230" style="width:100%;max-width:360px" id="mini"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
  island(S.pearls, $('#mini'));
  $('#again').onclick=()=>start(g);$('#home').onclick=close}
@@ -545,12 +574,12 @@ function word(g){const s=G(g.id),p=pick(WP);stage().innerHTML=`<div class="end">
 
 /* Sicherung */
 const enc=o=>{const g={};for(const k in o.g){const s=o.g[k];g[k]=[s.lvl,s.plays,s.right,s.tot,s.best]}
- return'KI1:'+btoa(JSON.stringify([o.pearls,o.days.length,o.days[o.days.length-1]||'',g]))};
+ return'KI1:'+btoa(JSON.stringify([o.pearls,o.days.length,o.days[o.days.length-1]||'',g,o.ms||[]]))};
 const dec=t=>{const m=t.replace(/\s+/g,'').match(/KI1:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const a=JSON.parse(atob(m[1]));
  if(!Array.isArray(a)||typeof a[0]!='number'||typeof a[3]!='object')throw 0;const g={};
  for(const k in a[3]){const v=a[3][k].map(Number);g[k]={lvl:Math.min(MAX,Math.max(1,v[0]||1)),plays:v[1]||0,right:v[2]||0,tot:v[3]||0,best:v[4]||0,last:0}}
  const n=Math.max(0,a[1]|0),days=Array.from({length:Math.max(0,n-1)},(_,i)=>'alt'+i);if(n)days.push(String(a[2]));
- return{pearls:Math.max(0,a[0]|0),days,g,lastBk:Date.now()}};
+ return{pearls:Math.max(0,a[0]|0),days,g,ms:Array.isArray(a[4])?a[4].filter(x=>SPECIAL.some(m=>m.id==x)):[],lastBk:Date.now()}};
 function bkInfo(){const l=S.lastBk,days=l?Math.floor((Date.now()-l)/864e5):null,el=$('#bkinfo');
  const due=S.pearls>0&&(days===null||days>=30);
  el.textContent=l?'Letzte Sicherung vor '+(days==0?'weniger als einem Tag':days==1?'1 Tag':days+' Tagen')+'.':'Noch keine Sicherung gemacht.';
