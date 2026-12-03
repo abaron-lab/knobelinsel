@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
 .stat{background:var(--card);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-weight:700}
 .stat small{font-weight:600;color:var(--soft)}
-.isle{width:100%;height:auto;display:block}
+.isle{width:100%;height:auto;display:block;touch-action:manipulation}
 .next{font-size:14px;color:var(--soft);margin:-6px 0 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .game{background:var(--card);border-radius:20px;padding:16px;text-align:left;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;box-shadow:0 2px 0 var(--line);position:relative}
@@ -90,9 +90,7 @@ svg.fg{width:100%;max-width:76px;height:auto;display:block}
 .mat{display:grid;grid-template-columns:repeat(3,auto);gap:8px;justify-content:center;background:var(--line);padding:10px;border-radius:18px;width:max-content;margin:0 auto}
 .mat .fbox{width:clamp(58px,17vw,84px)}
 .fbox.q{background:var(--gold);display:grid;place-items:center;font:600 28px Fredoka;color:#3a2a00;aspect-ratio:1}
-.wave{animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(3px)}}
-@media(prefers-reduced-motion:reduce){.wave{animation:none}.game:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.game:hover{transform:none}}
 @media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stats{margin-bottom:8px}}
 
 /* Inselwelt und Spielauswahl */
@@ -103,6 +101,36 @@ body{background:light-dark(#faf8ef,#10262d)}
 .hero p{max-width:38ch}
 .stats{margin:18px 0 0}.stat{border-radius:99px;border:1px solid var(--line);font-size:16px}
 .island-frame{position:relative;overflow:hidden;border:5px solid var(--card);border-radius:32px;box-shadow:0 10px 24px #12313a15;background:var(--sky)}
+.end .isle{max-width:360px}
+.isle-depth{
+  transform:translate(calc(var(--isle-x, 0px) * var(--depth, 1)),calc(var(--isle-y, 0px) * var(--depth, 1)));
+  transition:transform 480ms ease-out;
+}
+.isle-tracking .isle-depth{transition-duration:100ms}
+.isle-sky{--depth:.35}
+.isle-glints,.isle-shore{fill:none;stroke-linecap:round}
+.isle-glints path{opacity:.26;animation:isle-glint 6s ease-in-out infinite}
+.isle-glints path:nth-child(2){animation-delay:-3s}
+.isle-shore path{opacity:.24;animation:isle-wave 4.5s ease-in-out infinite}
+.isle-shore path:nth-child(2){animation-delay:-2.2s}
+@keyframes isle-glint{
+  0%,100%{opacity:.13;transform:translateX(-2px)}
+  50%{opacity:.43;transform:translateX(3px)}
+}
+@keyframes isle-wave{
+  0%,100%{opacity:.16;transform:translateY(-1px)}
+  50%{opacity:.36;transform:translateY(2px)}
+}
+.isle-rings,.isle-spark{animation:isle-fade 700ms ease-out both}
+.isle-rings ellipse{animation:isle-ripple 700ms ease-out both;transform-box:fill-box;transform-origin:center}
+.isle-rings ellipse + ellipse{animation-delay:90ms;animation-duration:610ms}
+@keyframes isle-fade{from{opacity:.85}to{opacity:0}}
+@keyframes isle-ripple{from{transform:scale(.3)}to{transform:scale(1.7)}}
+@media(prefers-reduced-motion:reduce){
+  .isle-depth{transform:none;transition:none}
+  .isle-glints path,.isle-shore path,.isle-rings ellipse{animation:none}
+  .isle-rings,.isle-spark{animation-duration:320ms}
+}
 .hero .next{max-width:none;margin:0;padding:9px 16px;text-align:center;background:var(--card);font-weight:700}
 main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px}
 .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -500,21 +528,41 @@ function island(pearls, target = $('#isle')) {
   const next = islandRewards[nextIndex];
   const [unlocked] = next ? islandRewards[Math.max(0, nextIndex - 1)] : islandRewards.at(-1);
   const lagoon = `lagoon-${target.id}`;
+  const waterline = 138;
 
   target.innerHTML = `
     <defs>
       <linearGradient id="${lagoon}" x2="0" y2="1">
         <stop stop-color="#57c4c6"/><stop offset="1" stop-color="#168a9d"/>
       </linearGradient>
+      <clipPath id="${lagoon}-surface"><rect y="${waterline}" width="400" height="${230-waterline}"/></clipPath>
     </defs>
     <rect width="400" height="230" fill="var(--sky)"/>
-    <path d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>
-    ${pearls < 1000 ? '<circle cx="340" cy="45" r="20" fill="#f9d976"/>' : ''}
-    <rect y="138" width="400" height="92" fill="url(#${lagoon})"/>
-    <path class="wave" d="M0 175 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>
-    <image href="assets/island/${unlocked}.webp" width="400" height="230"/>
-    ${(S.ms||[]).map(id => `<image href="assets/island/m-${id}.webp" width="400" height="230"/>`).join('')}
+    <g pointer-events="none">
+      <g class="isle-depth isle-sky">
+        <path d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>
+        ${pearls < 1000 ? '<circle cx="340" cy="45" r="20" fill="#f9d976"/>' : ''}
+      </g>
+      <rect y="${waterline}" width="400" height="${230-waterline}" fill="url(#${lagoon})"/>
+      <g clip-path="url(#${lagoon}-surface)">
+        <g class="isle-glints" stroke="#dcfff3" opacity=".65">
+          <path d="M11 157h17 m6 0h8 M135 205h15 m11 0h24 M326 215h32 m8 0h9"/>
+          <path d="M357 153h22 M16 220h32 m9 0h10 M205 218h27 M370 190h15"/>
+        </g>
+        <g class="isle-depth isle-shore" stroke="#d8fff1" opacity=".8">
+          <path d="M43 177q11 11 38 14 M102 193q58 10 126 7 M265 196q31 -2 55 -9" stroke-width="1.5"/>
+          <path d="M61 191q16 5 31 6 M148 200q64 8 130 0 M329 187q18 -4 27 -12"/>
+        </g>
+        <g class="isle-water-feedback"></g>
+      </g>
+      <g class="isle-depth">
+        <image href="assets/island/${unlocked}.webp" width="400" height="230"/>
+        ${(S.ms||[]).map(id => `<image href="assets/island/m-${id}.webp" width="400" height="230"/>`).join('')}
+      </g>
+      <g class="isle-point-feedback"></g>
+    </g>
   `;
+  enableIslandMotion(target, waterline);
   if (target.id === 'isle') {
     const have = (S.ms||[]).length, tip = SPECIAL.find(m => !(S.ms||[]).includes(m.id));
     $('#next').innerHTML = (next
@@ -522,6 +570,60 @@ function island(pearls, target = $('#isle')) {
       : 'Deine Insel ist komplett – du bist ein echter Inselprofi!')
       + `<br><small>Sonderschätze: ${have} von ${SPECIAL.length}${tip ? ' · Nächster: ' + tip.hint : ''}</small>`;
   }
+}
+
+function enableIslandMotion(target, waterline) {
+  const waterFeedback = target.querySelector('.isle-water-feedback');
+  const pointFeedback = target.querySelector('.isle-point-feedback');
+  const activeFeedback = new Set();
+  const reset = () => {
+    target.classList.remove('isle-tracking');
+    target.style.removeProperty('--isle-x');
+    target.style.removeProperty('--isle-y');
+  };
+  reset();
+
+  target.onpointermove = event => {
+    if (event.pointerType !== 'mouse') return;
+    const bounds = target.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    target.classList.add('isle-tracking');
+    target.style.setProperty('--isle-x', `${x * 8}px`);
+    target.style.setProperty('--isle-y', `${y * 5}px`);
+  };
+  target.onpointerleave = target.onpointercancel = reset;
+
+  target.onclick = event => {
+    if (!event.detail) return;
+    const matrix = target.getScreenCTM();
+    if (!matrix) return;
+    const {x, y} = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+
+    // Keep rapid taps from building up layers of effects.
+    if (activeFeedback.size >= 6) {
+      activeFeedback.values().next().value();
+    }
+
+    let rings;
+    if (y >= waterline) {
+      waterFeedback.insertAdjacentHTML('beforeend', `
+        <g class="isle-rings" transform="translate(${x} ${y})" fill="none" stroke="#e5fff7">
+          <ellipse rx="15" ry="5.5"/><ellipse rx="10" ry="3.5"/>
+        </g>`);
+      rings = waterFeedback.lastElementChild;
+    }
+    pointFeedback.insertAdjacentHTML('beforeend', `
+      <circle class="isle-spark" cx="${x}" cy="${y}" r="2.3" fill="#fff3c0" stroke="#247783" stroke-width=".8"/>`);
+    const spark = pointFeedback.lastElementChild;
+    const remove = () => {
+      activeFeedback.delete(remove);
+      spark.remove();
+      rings?.remove();
+    };
+    activeFeedback.add(remove);
+    spark.onanimationend = spark.onanimationcancel = remove;
+  };
 }
 
 /* ---------- Startseite ---------- */
@@ -538,7 +640,7 @@ function close(){clearInterval(timer);$('#play').hidden=true;home()}
 $('#back').onclick=close;
 function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();const before=S.pearls;S.pearls+=gain;const d=today();if(!S.days.includes(d))S.days.push(d);save();
  const neu=[...islandRewards.filter(([t])=>t>before&&t<=S.pearls).map(r=>r[1]),...checkSpecial().map(m=>m.t)];if(neu.length)msg+=' <b>Neu auf deiner Insel: '+neu.join(', ')+'!</b>';
- stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg viewBox="0 0 400 230" style="width:100%;max-width:360px" id="mini"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
+ stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg class="isle" viewBox="0 0 400 230" id="mini" role="img" aria-label="Deine Insel nach der Runde"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
  island(S.pearls, $('#mini'));
  $('#again').onclick=()=>start(g);$('#home').onclick=close}
 function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#plvl').hidden=g.k=='word';$('#plvl').textContent='Stufe '+G(g.id).lvl;$('#prog').innerHTML='';$('#play').scrollTop=0;
