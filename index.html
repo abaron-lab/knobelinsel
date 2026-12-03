@@ -62,8 +62,9 @@ textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;bord
 /* Spiel-Ebene */
 #play{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;overflow-y:auto}
 #play[hidden]{display:none}
+.lvl{background:var(--card);border-radius:99px;padding:3px 10px;font:700 13px Nunito,sans-serif;white-space:nowrap;color:var(--sea);display:inline-block;margin-top:3px}
 .bar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,12px);background:var(--sky)}
-.bar h3{font-size:20px;flex:1}
+.bar h3{font-size:20px;flex:1;min-width:0;line-height:1.1}
 .prog{display:flex;gap:5px}.prog i{width:12px;height:12px;border-radius:50%;background:var(--card)}.prog i.ok{background:var(--okb)}.prog i.tr{background:var(--gold)}
 .stage{flex:1;width:100%;max-width:640px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
 .ask{font-size:20px;font-weight:700;text-align:center}
@@ -161,7 +162,7 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
 </div></section>
 
 <div id="play" hidden>
-  <div class="bar"><button class="btn alt" id="back" aria-label="Zurück">←</button><h3 id="ptitle"></h3><div class="prog" id="prog"></div></div>
+  <div class="bar"><button class="btn alt" id="back" aria-label="Zurück">←</button><div style="flex:1;min-width:0"><h3 id="ptitle"></h3><span class="lvl" id="plvl"></span></div><div class="prog" id="prog"></div></div>
   <div class="stage" id="stage"></div>
 </div>
 
@@ -511,7 +512,7 @@ function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();S.pearls
  stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg viewBox="0 0 400 230" style="width:100%;max-width:360px" id="mini"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
  island(S.pearls, $('#mini'));
  $('#again').onclick=()=>start(g);$('#home').onclick=close}
-function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#prog').innerHTML='';$('#play').scrollTop=0;
+function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#plvl').hidden=g.k=='word';$('#plvl').textContent='Stufe '+G(g.id).lvl;$('#prog').innerHTML='';$('#play').scrollTop=0;
  if(g.k=='quiz')quiz(g);else if(g.k=='speed')speedIntro(g);else word(g)}
 
 function quiz(g){const s=G(g.id),N=8;let i=0,ok=0;$('#prog').innerHTML='<i></i>'.repeat(N);
