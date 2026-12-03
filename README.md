@@ -34,3 +34,7 @@ Das Skript benötigt Pillow in Blenders Python-Umgebung. Es schreibt pro Inselst
 WebP-Atlas sowie die gemeinsamen Bildausschnitte und Drehpunkte nach `assets/island/wind/`.
 
     blender -b knobelinsel.blend --python-exit-code 1 -P tools/wind_rendern.py
+
+Die Treffermasken der Belohnungen nach Änderungen an Szene oder Kamera neu exportieren.
+
+    blender -b knobelinsel.blend --python-exit-code 1 -P tools/insel_treffer_rendern.py

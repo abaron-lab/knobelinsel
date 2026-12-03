@@ -121,7 +121,7 @@ body{background:light-dark(#faf8ef,#10262d)}
   0%,100%{opacity:.16;transform:translateY(-1px)}
   50%{opacity:.36;transform:translateY(2px)}
 }
-.isle-rings,.isle-spark{animation:isle-fade 700ms ease-out both}
+.isle-rings,.isle-spark,.isle-highlight{animation:isle-fade 700ms ease-out both}
 .isle-rings ellipse{animation:isle-ripple 700ms ease-out both;transform-box:fill-box;transform-origin:center}
 .isle-rings ellipse + ellipse{animation-delay:90ms;animation-duration:610ms}
 @keyframes isle-fade{from{opacity:.85}to{opacity:0}}
@@ -137,7 +137,7 @@ body{background:light-dark(#faf8ef,#10262d)}
   .isle-breeze{animation:none}
   .isle-gust{transform:none!important}
   .isle-glints path,.isle-shore path,.isle-rings ellipse{animation:none}
-  .isle-rings,.isle-spark{animation-duration:320ms}
+  .isle-rings,.isle-spark,.isle-highlight{animation-duration:320ms}
 }
 .hero .next{max-width:none;margin:0;padding:9px 16px;text-align:center;background:var(--card);font-weight:700}
 main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px}
@@ -545,7 +545,7 @@ function windArtwork(stage, atlasId) {
     const {x,y,u,v,w,h,px,py,kind} = layer;
     const period = kind === 'flag' ? 1.8 : kind === 'boat' ? 3.1 : 4.2;
     return `<g transform="translate(${x} ${y})" style="--pivot:${px}px ${py}px;--wind-loop:${kind}-wind;--period:${period+i*.12}s;--phase:-${i*.83}s">
-      <g class="isle-lean"><g class="isle-gust"><g class="isle-breeze">${crop(u,v,w,h)}</g></g></g>
+      <g class="isle-lean"><g class="isle-gust" data-stage="${layer.stage}"><g class="isle-breeze">${crop(u,v,w,h)}</g></g></g>
     </g>`;
   });
   return `<g class="isle-wind" visibility="hidden" transform="scale(${400/width})">${crop(0,0,width,sceneHeight)}${sprites.join('')}</g>`;
@@ -620,7 +620,7 @@ function island(pearls, target = $('#isle')) {
     image.addEventListener('load', () => image.removeAttribute('visibility'), {once:true});
     image.setAttribute('href', image.dataset.src);
   }
-  enableIslandMotion(target, waterline);
+  enableIslandMotion(target, waterline, unlocked, treasureLayer);
   if (target.id === 'isle') {
     const have = (S.ms||[]).length, tip = SPECIAL.find(m => !(S.ms||[]).includes(m.id));
     $('#next').innerHTML = (next
@@ -630,7 +630,77 @@ function island(pearls, target = $('#isle')) {
   }
 }
 
-function enableIslandMotion(target, waterline) {
+const islandHitMasks = new Map();
+function readIslandMask(src, channel) {
+  if (!islandHitMasks.has(src)) {
+    const image = new Image();
+    image.src = src;
+    islandHitMasks.set(src, image.decode().then(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 230;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0, 400, 230);
+      const pixels = ctx.getImageData(0, 0, 400, 230).data;
+      return Uint8Array.from({length:400 * 230}, (_, i) => pixels[i * 4 + channel]);
+    }).catch(() => {
+      islandHitMasks.delete(src);
+      return null;
+    }));
+  }
+  return islandHitMasks.get(src);
+}
+
+function islandHitTest(target, stage, treasureLayer) {
+  let baseMask, starterMask;
+  readIslandMask(`assets/island/hits/${stage}.png`, 0).then(mask => baseMask = mask);
+  readIslandMask('assets/island/hits/0.png', 0).then(mask => starterMask = mask);
+  const treasures = [...treasureLayer.querySelectorAll('image')].reverse()
+    .map(image => ({image, mask:null}));
+  for (const treasure of treasures) {
+    readIslandMask(treasure.image.dataset.src, 3).then(mask => treasure.mask = mask);
+  }
+  return (x, y) => {
+    const col = Math.floor(x), row = Math.floor(y);
+    if (col < 0 || col >= 400 || row < 0 || row >= 230) return null;
+    const pixel = row * 400 + col;
+    const visibleTreasures = treasures.filter(({image, mask}) => mask && getComputedStyle(image).visibility === 'visible');
+    const treasure = visibleTreasures.find(({mask}) => mask[pixel] > 48);
+
+    const fullArt = target.querySelector('.isle-wind:not([visibility]), .isle-art > image:not([visibility])');
+    if (!fullArt) return null;
+    const mask = fullArt.getAttribute('href') === startIslandFallback ? starterMask : baseMask;
+    const id = mask?.[pixel];
+    const reward = islandRewards[id - 1];
+    if (!treasure && !reward) return null;
+    return {
+      stage: treasure ? null : reward[0],
+      paint: i => {
+        for (const layer of visibleTreasures) {
+          if (layer === treasure) return treasure.mask[i] > 48;
+          if (layer.mask[i] > 48) return false;
+        }
+        return mask?.[i] === id;
+      }
+    };
+  };
+}
+
+function highlightIslandItem(hit) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 400;
+  canvas.height = 230;
+  const ctx = canvas.getContext('2d');
+  const paint = ctx.createImageData(400, 230);
+  for (let i = 0; i < 400 * 230; i++) {
+    if (hit.paint(i)) paint.data.set([255, 246, 180, 160], i * 4);
+  }
+  ctx.putImageData(paint, 0, 0);
+  return `<image class="isle-highlight" width="400" height="230" href="${canvas.toDataURL()}"/>`;
+}
+
+function enableIslandMotion(target, waterline, stage, treasureLayer) {
+  const hitTest = islandHitTest(target, stage, treasureLayer);
   const waterFeedback = target.querySelector('.isle-water-feedback');
   const pointFeedback = target.querySelector('.isle-point-feedback');
   const activeFeedback = new Set();
@@ -660,16 +730,13 @@ function enableIslandMotion(target, waterline) {
     if (!matrix) return;
     const {x, y} = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
 
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const gust of target.querySelectorAll('.isle-gust')) {
-        const bounds = gust.getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right ||
-            event.clientY < bounds.top || event.clientY > bounds.bottom) continue;
-        for (const animation of gust.getAnimations()) animation.cancel();
-        gust.animate([{transform:'rotate(0deg)'}, {transform:'rotate(2deg)',offset:.28},
-          {transform:'rotate(-.7deg)',offset:.72}, {transform:'rotate(0deg)'}],
-          {duration:640,easing:'ease-in-out'});
-      }
+    const hit = hitTest(x, y);
+    const gust = hit?.stage != null && target.querySelector(`.isle-wind:not([visibility]) .isle-gust[data-stage="${hit.stage}"]`);
+    if (gust && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const animation of gust.getAnimations()) animation.cancel();
+      gust.animate([{transform:'rotate(0deg)'}, {transform:'rotate(2deg)',offset:.28},
+        {transform:'rotate(-.7deg)',offset:.72}, {transform:'rotate(0deg)'}],
+        {duration:640,easing:'ease-in-out'});
     }
 
     // Keep rapid taps from building up layers of effects.
@@ -685,12 +752,18 @@ function enableIslandMotion(target, waterline) {
         </g>`);
       rings = waterFeedback.lastElementChild;
     }
+    let highlight;
+    if (hit) {
+      pointFeedback.insertAdjacentHTML('beforeend', highlightIslandItem(hit));
+      highlight = pointFeedback.lastElementChild;
+    }
     pointFeedback.insertAdjacentHTML('beforeend', `
       <circle class="isle-spark" cx="${x}" cy="${y}" r="2.3" fill="#fff3c0" stroke="#247783" stroke-width=".8"/>`);
     const spark = pointFeedback.lastElementChild;
     const remove = () => {
       activeFeedback.delete(remove);
       spark.remove();
+      highlight?.remove();
       rings?.remove();
     };
     activeFeedback.add(remove);
