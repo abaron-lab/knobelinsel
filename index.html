@@ -555,13 +555,33 @@ function island(pearls, target = $('#isle')) {
         </g>
         <g class="isle-water-feedback"></g>
       </g>
-      <g class="isle-depth">
-        <image href="assets/island/${unlocked}.webp" width="400" height="230"/>
-        ${(S.ms||[]).map(id => `<image href="assets/island/m-${id}.webp" width="400" height="230"/>`).join('')}
+      <g class="isle-depth isle-art">
+        <g class="isle-fallback">
+          <path d="M50 170Q78 141 157 136Q224 124 287 139Q327 147 350 171Q318 195 200 195Q88 194 50 170Z" fill="#87c7b7"/>
+          <path d="M55 165Q82 140 157 135Q224 123 287 138Q327 146 345 166Q320 187 201 187Q86 186 55 165Z" fill="#ead0a2"/>
+          <path d="M81 157Q127 133 183 131Q249 126 302 149Q270 163 203 163Q125 171 81 157Z" fill="#a0bf82"/>
+          <path d="M148 153Q148 102 170 69" fill="none" stroke="#ad8057" stroke-width="8" stroke-linecap="round"/>
+          <path d="M168 73Q139 65 116 92Q127 67 151 64Q143 61 131 59Q151 51 171 63Q181 44 205 51Q188 54 180 65Q208 58 221 82Q196 68 178 74Q193 79 195 100Q180 82 169 78Q154 86 147 101Q149 82 168 73Z" fill="#4b915b"/>
+        </g>
+        <image data-src="assets/island/${unlocked}.webp" width="400" height="230" visibility="hidden"/>
+        <g class="isle-treasures" visibility="hidden">
+          ${(S.ms||[]).map(id => `<image data-src="assets/island/m-${id}.webp" width="400" height="230" visibility="hidden"/>`).join('')}
+        </g>
       </g>
       <g class="isle-point-feedback"></g>
     </g>
   `;
+  const [baseImage, ...treasures] = target.querySelectorAll('.isle-art image');
+  const fallback = target.querySelector('.isle-fallback');
+  const treasureLayer = target.querySelector('.isle-treasures');
+  baseImage.addEventListener('load', () => {
+    fallback.remove();
+    treasureLayer.removeAttribute('visibility');
+  }, {once:true});
+  for (const image of [baseImage, ...treasures]) {
+    image.addEventListener('load', () => image.removeAttribute('visibility'), {once:true});
+    image.setAttribute('href', image.dataset.src);
+  }
   enableIslandMotion(target, waterline);
   if (target.id === 'isle') {
     const have = (S.ms||[]).length, tip = SPECIAL.find(m => !(S.ms||[]).includes(m.id));
