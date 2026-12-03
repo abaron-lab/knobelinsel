@@ -128,13 +128,33 @@ body{background:light-dark(#faf8ef,#10262d)}
 @keyframes isle-ripple{from{transform:scale(.3)}to{transform:scale(1.7)}}
 .isle-breeze,.isle-lean,.isle-gust{transform-origin:var(--pivot)}
 .isle-lean{transform:rotate(var(--isle-lean,0deg));transition:transform 480ms ease-out}
-.isle-breeze{animation:var(--wind-loop) var(--period) ease-in-out var(--phase) infinite alternate}
+.isle-breeze{animation:var(--wind-loop) var(--period) var(--ease,ease-in-out) var(--phase) infinite var(--dir,alternate)}
+@keyframes mill-wind{to{transform:rotate(360deg)}}
+@keyframes float-wind{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
+@keyframes gull-wind{from{transform:translate(-3px,2px)}to{transform:translate(3px,-3px)}}
+@keyframes sun-wind{to{transform:rotate(360deg)}}
+@keyframes fire-wind{from{transform:scale(.92,.82) skewX(-4deg)}to{transform:scale(1.06,1.12) skewX(4deg)}}
+@keyframes firework-wind{0%,100%{transform:scale(.55);opacity:.15}12%{transform:scale(1.08);opacity:1}45%{transform:scale(1);opacity:.95}70%{transform:scale(.9);opacity:.35}}
+@keyframes dolphin-wind{0%,55%,100%{transform:translate(0,0) rotate(0deg)}68%{transform:translate(-5px,-16px) rotate(-14deg)}80%{transform:translate(-10px,-6px) rotate(12deg)}90%{transform:translate(-4px,1px) rotate(4deg)}}
+.isle-ms-tap{transform-origin:var(--pivot)}
+.isle-ms{transform-origin:var(--pivot);animation:var(--ms-loop) var(--period) ease-in-out infinite var(--dir,alternate)}
+@keyframes kite-ms{0%{transform:rotate(-6deg)}15%{transform:rotate(6deg) translateY(-2px)}30%{transform:rotate(-6deg)}45%{transform:rotate(6deg) translateY(-2px)}60%{transform:rotate(-4deg)}80%{transform:rotate(354deg) translateY(-10px)}100%{transform:rotate(354deg)}}
+@keyframes bob-ms{from{transform:translateY(1.5px)}to{transform:translateY(-1.5px)}}
+@keyframes turtle-ms{from{transform:translateX(-4px) rotate(-2deg)}to{transform:translateX(4px) rotate(2deg)}}
+@keyframes bottle-ms{from{transform:translateY(1.5px) rotate(-6deg)}to{transform:translateY(-1px) rotate(6deg)}}
+@keyframes whale-ms{from{transform:translateY(1px)}to{transform:translateY(-1.5px)}}
+.isle-spout circle{animation:spout 4.2s ease-out infinite;transform-box:fill-box;opacity:0}
+@keyframes spout{0%,55%{transform:translate(0,0);opacity:0}62%{opacity:.95}78%{transform:translate(var(--dx),-16px);opacity:.9}100%{transform:translate(calc(var(--dx) * 2),2px);opacity:0}}
+.isle-spout.burst circle{animation:spout-burst 1.1s ease-out 1}
+@keyframes spout-burst{0%{transform:translate(0,0);opacity:0}15%{opacity:1}50%{transform:translate(calc(var(--dx) * 1.4),-26px);opacity:1}100%{transform:translate(calc(var(--dx) * 2.6),4px);opacity:0}}
+.isle-twinkle path{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
 @keyframes palm-wind{from{transform:rotate(-1.1deg)}to{transform:rotate(1.4deg)}}
 @keyframes boat-wind{from{transform:translateY(.6px) rotate(-1.2deg)}to{transform:translateY(-1px) rotate(1.4deg)}}
 @keyframes flag-wind{from{transform:skewY(-3deg) scaleX(.97)}to{transform:skewY(3deg) scaleX(1)}}
 @media(prefers-reduced-motion:reduce){
   .isle-sky-motion,.isle-lean{transform:none;transition:none}
-  .isle-breeze{animation:none}
+  .isle-breeze,.isle-ms,.isle-spout circle,.isle-twinkle path{animation:none}
   .isle-gust{transform:none!important}
   .isle-glints path,.isle-shore path,.isle-rings ellipse{animation:none}
   .isle-rings,.isle-spark,.isle-highlight{animation-duration:320ms}
@@ -532,6 +552,34 @@ const SPECIAL = [
 ];
 function checkSpecial(){S.ms=S.ms||[];const neu=SPECIAL.filter(m=>!S.ms.includes(m.id)&&m.ok());neu.forEach(m=>S.ms.push(m.id));if(neu.length)save();return neu}
 
+// Bewegung je Art: Dauer der Dauerschleife und was ein Tipp auslöst.
+const WIND_MOTION = {
+  palm:  {period:4.2, tap:[{transform:'rotate(0deg)'},{transform:'rotate(2deg)',offset:.28},{transform:'rotate(-.7deg)',offset:.72},{transform:'rotate(0deg)'}], ms:640},
+  boat:  {period:3.1, tap:[{transform:'rotate(0deg)'},{transform:'rotate(5deg)',offset:.25},{transform:'rotate(-4deg)',offset:.6},{transform:'rotate(0deg)'}], ms:1100},
+  flag:  {period:1.8, tap:[{transform:'skewY(0deg)'},{transform:'skewY(8deg)',offset:.3},{transform:'skewY(-6deg)',offset:.65},{transform:'skewY(0deg)'}], ms:800},
+  mill:  {period:7, steady:true, ease:'linear', dir:'normal', tap:[{transform:'rotate(0deg)'},{transform:'rotate(720deg)'}], ms:1600, easing:'cubic-bezier(.2,.7,.3,1)'},
+  float: {period:4.6, tap:[{transform:'translateY(0)'},{transform:'translateY(-30px)',offset:.45},{transform:'translateY(-24px)',offset:.6},{transform:'translateY(0)'}], ms:2600},
+  gull:  {period:3.4, tap:[{transform:'translate(0,0)'},{transform:'translate(14px,-12px)',offset:.4},{transform:'translate(-6px,-4px)',offset:.75},{transform:'translate(0,0)'}], ms:1500},
+  sun:   {period:60, steady:true, ease:'linear', dir:'normal', tap:[{transform:'rotate(0deg) scale(1)'},{transform:'rotate(120deg) scale(1.15)',offset:.5},{transform:'rotate(180deg) scale(1)'}], ms:1400},
+  fire:  {period:.45, tap:[{transform:'scale(1)'},{transform:'scale(1.25,1.7)',offset:.3},{transform:'scale(.9,.8)',offset:.65},{transform:'scale(1)'}], ms:900},
+  firework: {period:2.8, dir:'normal', tap:[{transform:'scale(.3)',opacity:.2},{transform:'scale(1.35)',opacity:1,offset:.35},{transform:'scale(1)',opacity:1}], ms:900},
+  dolphin:  {period:7, dir:'normal', tap:[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate(-8px,-30px) rotate(-25deg)',offset:.35},{transform:'translate(-16px,-18px) rotate(15deg)',offset:.65},{transform:'translate(-6px,2px) rotate(8deg)',offset:.85},{transform:'translate(0,0) rotate(0deg)'}], ms:1400},
+};
+// Sonderschätze: Drehpunkt und Bewegung (Koordinaten im 400 × 230-Bild).
+const MS_MOTION = {
+  kite:   {px:375, py:65, loop:'kite', period:9, dir:'normal', tap:[{transform:'rotate(0deg) translateY(0)'},{transform:'rotate(180deg) translateY(-14px)',offset:.5},{transform:'rotate(360deg) translateY(0)'}], ms:1100},
+  turtle: {px:245, py:209, loop:'turtle', period:6, tap:[{transform:'translateY(0)'},{transform:'translateY(-7px) rotate(-6deg)',offset:.4},{transform:'translateY(0)'}], ms:800},
+  mosaic: {px:168, py:214, loop:'bob', period:3, tap:[{transform:'rotate(0deg)'},{transform:'rotate(-7deg)',offset:.3},{transform:'rotate(5deg)',offset:.65},{transform:'rotate(0deg)'}], ms:1000},
+  buoys:  {px:353, py:211, loop:'bob', period:2.4, tap:[{transform:'translateY(0)'},{transform:'translateY(-5px)',offset:.3},{transform:'translateY(2px)',offset:.65},{transform:'translateY(0)'}], ms:900},
+  bottle: {px:294, py:211, loop:'bottle', period:3.2, tap:[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}], ms:1000},
+  whales: {px:367, py:188, loop:'whale', period:2.8, tap:[{transform:'translateY(0)'},{transform:'translateY(-4px)',offset:.4},{transform:'translateY(0)'}], ms:900},
+  crown:  {px:98, py:75, loop:'bob', period:2.2, tap:[{transform:'translateY(0) rotate(0deg)'},{transform:'translateY(-10px) rotate(-12deg)',offset:.35},{transform:'translateY(-6px) rotate(10deg)',offset:.65},{transform:'translateY(0) rotate(0deg)'}], ms:1000},
+};
+const SPOUT = (x, y, cls='') => `<g class="isle-spout ${cls}" transform="translate(${x} ${y})" fill="#e9fbff" stroke="#9fd8e6" stroke-width=".4">${
+  [-1.6,-.6,.4,1.4,-1,1].map((dx,i)=>`<circle r="${1.6-i*.12}" style="--dx:${dx*2.2}px;animation-delay:${(i*.06).toFixed(2)}s"/>`).join('')}</g>`;
+const TWINKLE = (x, y) => `<g class="isle-twinkle" fill="#fff6c8">${[[-12,-6,0],[11,-9,.9],[2,-16,1.7]].map(([dx,dy,d])=>
+  `<g transform="translate(${x+dx} ${y+dy})"><path d="M0-3L.8-.8 3 0 .8.8 0 3-.8.8-3 0-.8-.8Z" style="animation-delay:${d}s"/></g>`).join('')}</g>`;
+
 // Each window shows a cropped region of the same Blender atlas, in render pixels.
 function windArtwork(stage, atlasId) {
   if (typeof islandWind === 'undefined') return '';
@@ -543,9 +591,10 @@ function windArtwork(stage, atlasId) {
   };
   const sprites = layers.filter(layer => layer.stage <= stage).map((layer, i) => {
     const {x,y,u,v,w,h,px,py,kind} = layer;
-    const period = kind === 'flag' ? 1.8 : kind === 'boat' ? 3.1 : 4.2;
-    return `<g transform="translate(${x} ${y})" style="--pivot:${px}px ${py}px;--wind-loop:${kind}-wind;--period:${period+i*.12}s;--phase:-${i*.83}s">
-      <g class="isle-lean"><g class="isle-gust" data-stage="${layer.stage}"><g class="isle-breeze">${crop(u,v,w,h)}</g></g></g>
+    const motion = WIND_MOTION[kind] || WIND_MOTION.palm;
+    const vary = motion.steady ? 0 : i * .12;
+    return `<g transform="translate(${x} ${y})" style="--pivot:${px}px ${py}px;--wind-loop:${kind}-wind;--period:${motion.period+vary}s;--phase:-${(i*.83).toFixed(2)}s;--ease:${motion.ease||'ease-in-out'};--dir:${motion.dir||'alternate'}">
+      <g class="isle-lean"><g class="isle-gust" data-stage="${layer.stage}" data-kind="${kind}"><g class="isle-breeze">${crop(u,v,w,h)}</g></g></g>
     </g>`;
   });
   return `<g class="isle-wind" visibility="hidden" transform="scale(${400/width})">${crop(0,0,width,sceneHeight)}${sprites.join('')}</g>`;
@@ -588,7 +637,9 @@ function island(pearls, target = $('#isle')) {
         <image data-src="assets/island/${unlocked}.webp" width="400" height="230" visibility="hidden"/>
         ${wind}
         <g class="isle-treasures" visibility="hidden">
-          ${(S.ms||[]).map(id => `<image data-src="assets/island/m-${id}.webp" width="400" height="230" visibility="hidden"/>`).join('')}
+          ${(S.ms||[]).map(id => { const m = MS_MOTION[id] || {};
+            return `<g class="isle-ms-tap" data-ms="${id}" style="--pivot:${m.px||200}px ${m.py||115}px;--ms-loop:${m.loop||'bob'}-ms;--period:${m.period||3}s;--dir:${m.dir||'alternate'}"><g class="isle-ms"><image data-src="assets/island/m-${id}.webp" width="400" height="230" visibility="hidden"/>${
+              id === 'whales' ? SPOUT(366.7, 171) : id === 'crown' ? TWINKLE(98, 64) : ''}</g></g>`; }).join('')}
         </g>
       </g>
       <g class="isle-point-feedback"></g>
@@ -675,6 +726,7 @@ function islandHitTest(target, stage, treasureLayer) {
     if (!treasure && !reward) return null;
     return {
       stage: treasure ? null : reward[0],
+      treasure: treasure?.image.closest('.isle-ms-tap')?.dataset.ms,
       paint: i => {
         for (const layer of visibleTreasures) {
           if (layer === treasure) return treasure.mask[i] > 48;
@@ -731,12 +783,22 @@ function enableIslandMotion(target, waterline, stage, treasureLayer) {
     const {x, y} = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
 
     const hit = hitTest(x, y);
-    const gust = hit?.stage != null && target.querySelector(`.isle-wind:not([visibility]) .isle-gust[data-stage="${hit.stage}"]`);
-    if (gust && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const animation of gust.getAnimations()) animation.cancel();
-      gust.animate([{transform:'rotate(0deg)'}, {transform:'rotate(2deg)',offset:.28},
-        {transform:'rotate(-.7deg)',offset:.72}, {transform:'rotate(0deg)'}],
-        {duration:640,easing:'ease-in-out'});
+    // Ein Tipp lässt das getroffene Objekt seine eigene Bewegung machen.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const play = (el, m) => {
+      for (const animation of el.getAnimations()) animation.cancel();
+      el.animate(m.tap, {duration: calm ? Math.min(m.ms, 400) : m.ms, easing: m.easing || 'ease-in-out'});
+    };
+    let moved = false;
+    const gusts = hit?.stage != null ? target.querySelectorAll(`.isle-wind:not([visibility]) .isle-gust[data-stage="${hit.stage}"]`) : [];
+    for (const gust of gusts) { play(gust, WIND_MOTION[gust.dataset.kind] || WIND_MOTION.palm); moved = true; }
+    const ms = hit?.treasure && target.querySelector(`.isle-ms-tap[data-ms="${hit.treasure}"]`);
+    if (ms && MS_MOTION[hit.treasure]) {
+      play(ms, MS_MOTION[hit.treasure]); moved = true;
+      if (hit.treasure === 'whales' && !calm) {
+        ms.firstElementChild.insertAdjacentHTML('beforeend', SPOUT(366.7, 171, 'burst'));
+        const burst = ms.lastElementChild; setTimeout(() => burst.remove(), 1300);
+      }
     }
 
     // Keep rapid taps from building up layers of effects.
@@ -753,7 +815,7 @@ function enableIslandMotion(target, waterline, stage, treasureLayer) {
       rings = waterFeedback.lastElementChild;
     }
     let highlight;
-    if (hit) {
+    if (hit && !moved) {
       pointFeedback.insertAdjacentHTML('beforeend', highlightIslandItem(hit));
       highlight = pointFeedback.lastElementChild;
     }

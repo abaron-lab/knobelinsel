@@ -29,7 +29,10 @@ Einzelnes Bild: `INSEL_NUR=1150` bzw. `INSEL_NUR=m-turtle` davorsetzen.
 `tools/inselbelohnungen_bauen.py` hat die Modelle ab 1150 Perlen und die Sonderschätze erzeugt;
 es muss nicht erneut ausgeführt werden.
 
-Für die Windanimation anschließend die Grundbilder und beweglichen Ebenen exportieren.
+Für die Animationen anschließend die Grundbilder und beweglichen Ebenen exportieren.
+Bewegliche Teile: Palmenkronen, Boote, Fahne, Möwen, Sonne, Lagerfeuer, Delfin, Windmühlenflügel,
+Heißluftballon und Feuerwerk (Auswahl in `sprites()` in `tools/wind_rendern.py`). Die Sonderschätze
+liegen ohnehin auf eigenen Ebenen; ihre Bewegung steht in `MS_MOTION` in `index.html`.
 Das Skript benötigt Pillow in Blenders Python-Umgebung. Es schreibt pro Inselstufe einen
 WebP-Atlas sowie die gemeinsamen Bildausschnitte und Drehpunkte nach `assets/island/wind/`.
 
