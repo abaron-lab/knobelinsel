@@ -62,8 +62,9 @@ textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;bord
 /* Spiel-Ebene */
 #play{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;overflow-y:auto}
 #play[hidden]{display:none}
+.lvl{background:var(--card);border-radius:99px;padding:3px 10px;font:700 13px Nunito,sans-serif;white-space:nowrap;color:var(--sea);display:inline-block;margin-top:3px}
 .bar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,12px);background:var(--sky)}
-.bar h3{font-size:20px;flex:1}
+.bar h3{font-size:20px;flex:1;min-width:0;line-height:1.1}
 .prog{display:flex;gap:5px}.prog i{width:12px;height:12px;border-radius:50%;background:var(--card)}.prog i.ok{background:var(--okb)}.prog i.tr{background:var(--gold)}
 .stage{flex:1;width:100%;max-width:640px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
 .ask{font-size:20px;font-weight:700;text-align:center}
@@ -86,6 +87,8 @@ textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;bord
 .cmp{font:600 clamp(28px,8vw,40px) Fredoka,sans-serif;letter-spacing:.12em;text-align:center;background:var(--card);border-radius:16px;padding:10px}
 svg.fg{width:100%;max-width:76px;height:auto;display:block}
 .fbox{background:var(--card);border-radius:14px;padding:6px;width:clamp(48px,14vw,76px)}
+.mat{display:grid;grid-template-columns:repeat(3,auto);gap:8px;justify-content:center;background:var(--line);padding:10px;border-radius:18px;width:max-content;margin:0 auto}
+.mat .fbox{width:clamp(58px,17vw,84px)}
 .fbox.q{background:var(--gold);display:grid;place-items:center;font:600 28px Fredoka;color:#3a2a00;aspect-ratio:1}
 .wave{animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(3px)}}
@@ -136,10 +139,10 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
 <section class="band" style="padding-top:0"><div class="wrap">
 <details class="par">
   <summary>Für Eltern: so ist die App gedacht<span class="dot" id="bkdot" hidden></span></summary>
-  <p>Die neun Spiele decken die Aufgabentypen ab, die im Berliner Schnelllerner-Test sehr wahrscheinlich vorkommen (Zahlen-, Buchstaben- und Figurenreihen, Raumvorstellung, Gemeinsamkeiten, Wortflüssigkeit, schnelles Rechnen und Vergleichen, Allgemeinwissen). Die echten Testaufgaben sind geschützt – hier geht es um Vertrautheit mit den Formaten, nicht um Auswendiglernen.</p>
+  <p>Die zwölf Spiele decken die Aufgabentypen ab, die im Berliner Schnelllerner-Test sehr wahrscheinlich vorkommen (Zahlen-, Buchstaben- und Figurenreihen, Matrizen, Analogien, Figuren-Klassifikation, Raumvorstellung, Gemeinsamkeiten, Wortflüssigkeit, schnelles Rechnen und Vergleichen, Allgemeinwissen). Die echten Testaufgaben sind geschützt – hier geht es um Vertrautheit mit den Formaten, nicht um Auswendiglernen.</p>
   <ul>
     <li><b>Weniger ist mehr:</b> 2–3 Mal pro Woche 10–15 Minuten reichen völlig. Lieber aufhören, solange es Spaß macht.</li>
-    <li><b>Die Schwierigkeit passt sich an:</b> Jedes Spiel hat 5 Stufen. Wer fast alles richtig hat, steigt auf; wer oft danebenliegt, bekommt wieder leichtere Aufgaben – ohne Hinweis darauf.</li>
+    <li><b>Die Schwierigkeit passt sich an:</b> Jedes Spiel hat 7 Stufen und startet auf Stufe 2 (Niveau Klasse 3). Stufe 5 entspricht etwa dem Ziel Ende Klasse 4, Stufe 6–7 ist Reserve nach oben. Wer fast alles richtig hat, steigt auf; wer oft danebenliegt, bekommt wieder leichtere Aufgaben – ohne Hinweis darauf.</li>
     <li><b>Kein Druck eingebaut:</b> Es gibt keine Bestenliste, keine Serien, die abreißen, und Perlen gibt es auch fürs Mitmachen. Bei Fehlern erklärt die App die Regel.</li>
     <li><b>Laut denken lassen:</b> „Wie bist du drauf gekommen?“ trainiert mehr als jede weitere Aufgabe.</li>
     <li><b>Offline ergänzen:</b> Vorlesen und Lesen (Wortschatz), Tangram und LEGO nach Plan (Raum), Kinderlexikon und Museumsbesuche (Wissen), Knobelaufgaben der Mathe-Olympiade Klasse 3/4.</li>
@@ -159,7 +162,7 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
 </div></section>
 
 <div id="play" hidden>
-  <div class="bar"><button class="btn alt" id="back" aria-label="Zurück">←</button><h3 id="ptitle"></h3><div class="prog" id="prog"></div></div>
+  <div class="bar"><button class="btn alt" id="back" aria-label="Zurück">←</button><div style="flex:1;min-width:0"><h3 id="ptitle"></h3><span class="lvl" id="plvl"></span></div><div class="prog" id="prog"></div></div>
   <div class="stage" id="stage"></div>
 </div>
 
@@ -177,7 +180,8 @@ let S={pearls:0,days:[],g:{}};
 try{const t=JSON.parse(localStorage.getItem('knobelinsel')||'null');if(t&&t.g)S=t}catch(e){}
 const save=()=>{try{localStorage.setItem('knobelinsel',JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const G=id=>S.g[id]||(S.g[id]={lvl:1,plays:0,right:0,tot:0,best:0,last:0});
+const MAX=7,START=2;
+const G=id=>S.g[id]||(S.g[id]={lvl:START,plays:0,right:0,tot:0,best:0,last:0});
 
 /* ---------- Generatoren ---------- */
 const mc=(ans,cands)=>{const d=shuffle(uniq(cands.filter(x=>x!==ans))).slice(0,3);const o=shuffle([ans,...d]);return{opts:o,ai:o.indexOf(ans)}};
@@ -195,7 +199,13 @@ const ZP=[
  [4,L=>{const s=r(1,3);return{s:Array.from({length:5},(_,i)=>s*3**i),t:'Jede Zahl wird mal 3 genommen.'}}],
  [5,L=>{const s=r(1,4);return{s:Array.from({length:6},(_,i)=>(s+i)**2),t:'Quadratzahlen: '+s+'·'+s+', '+(s+1)+'·'+(s+1)+' …'}}],
  [5,L=>{const q=[r(1,4),r(1,5)];for(let i=2;i<7;i++)q.push(q[i-1]+q[i-2]);return{s:q,t:'Jede Zahl ist die Summe der beiden Zahlen davor.'}}],
- [5,L=>{const d=r(1,2),q=[r(1,8)];for(let i=1;i<6;i++)q.push(q[i-1]+d*2**(i-1));return{s:q,t:'Der Abstand verdoppelt sich jedes Mal.'}}]
+ [5,L=>{const d=r(1,2),q=[r(1,8)];for(let i=1;i<6;i++)q.push(q[i-1]+d*2**(i-1));return{s:q,t:'Der Abstand verdoppelt sich jedes Mal.'}}],
+ [6,L=>{const q=[r(2,5)];for(let i=1;i<6;i++)q.push(q[i-1]*2-1);return{s:q,t:'Jede Zahl mal 2, dann minus 1.'}}],
+ [6,L=>{const q=[r(1,9)];for(let i=1;i<6;i++)q.push(q[i-1]+i*i);return{s:q,t:'Die Abstände sind Quadratzahlen: 1, 4, 9, 16, 25.'}}],
+ [6,L=>{const a=r(1,3),b=r(5,12),k=r(2,4),q=[];for(let i=0;i<7;i++)q.push(i%2?b+(i-1)/2*k:a*2**(i/2));return{s:q,t:'Zwei Reihen sind ineinander versteckt: eine verdoppelt sich, die andere geht +'+k+'.'}}],
+ [7,L=>{const q=[r(1,3)];for(let i=1;i<5;i++)q.push(q[i-1]*3-1);return{s:q,t:'Jede Zahl mal 3, dann minus 1.'}}],
+ [7,L=>{const q=[r(1,9)],d=[1,1];for(let i=2;i<6;i++)d.push(d[i-1]+d[i-2]);for(let i=1;i<6;i++)q.push(q[i-1]+d[i-1]);return{s:q,t:'Die Abstände 1, 1, 2, 3, 5 bilden selbst eine Reihe: jeder Abstand ist die Summe der beiden davor.'}}],
+ [7,L=>{const s=r(1,2),q=[s];for(let i=1;i<6;i++)q.push(q[i-1]*i);return{s:q,t:'Erst mal 1, dann mal 2, mal 3, mal 4, mal 5.'}}]
 ];
 function genZahl(L){const p=pool(ZP,L)(L),s=p.s,a=s[s.length-1],d=Math.abs(a-s[s.length-2]);
  const m=mc(a,[a+1,a-1,a+2,a-2,a+d,a-d,a+2*d].filter(x=>x>=0));
@@ -260,7 +270,7 @@ const rots=c=>{const o=[c];for(let i=0;i<3;i++)o.push(rot(o[i]));return o};
 function poly(k){const c=[[0,0]];while(c.length<k){const [x,y]=pick(c),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]),n=[x+dx,y+dy];if(!c.some(p=>p[0]==n[0]&&p[1]==n[1]))c.push(n)}return c}
 function drawP(c){const n=norm(c),w=Math.max(...n.map(p=>p[0]))+1,h=Math.max(...n.map(p=>p[1]))+1,ox=(4-w)*10,oy=(4-h)*10;
  return'<svg class="fg" style="max-width:96px;margin:auto" viewBox="-4 -4 88 88">'+n.map(([x,y])=>`<rect x="${ox+x*20}" y="${oy+y*20}" width="20" height="20" rx="3" fill="#ff6b4a" stroke="#b8432b" stroke-width="2"/><rect x="${ox+x*20+4}" y="${oy+y*20+4}" width="7" height="3" rx="1.5" fill="#ffd3c6"/>`).join('')+'</svg>'}
-function genRaum(L){const k=[4,5,5,6,7][L-1];
+function genRaum(L){const k=[4,5,5,6,7,7,8][L-1];
  for(let t=0;t<400;t++){const c=poly(k),n=norm(c);if(Math.max(...n.map(p=>p[0]))>3||Math.max(...n.map(p=>p[1]))>3)continue;
   const R=rots(c),RK=R.map(key),M=uniq(rots(mir(c)).map(key));if(M.some(m=>RK.includes(m))||M.length<3)continue;
   const ok=R[r(1,3)],md=shuffle(rots(mir(c)).filter((m,i,a)=>a.findIndex(z=>key(z)==key(m))==i)).slice(0,3);
@@ -307,10 +317,121 @@ const QZ=[[1,'Wie viele Beine hat eine Spinne?','8|6|10|4'],[1,'Wie heißt die H
  [5,'Was ist ein Pflanzenfresser?','Kuh|Löwe|Wolf|Hai'],[5,'Wie viele Zentimeter hat ein Meter?','100|10|1000|50']];
 function genWis(L){const q=pick(QZ.filter(x=>x[0]<=L&&x[0]>=L-2)),o=q[2].split('|'),m=mc(o[0],o.slice(1));return{ask:q[1],show:'',...m,txt:true,why:'Richtig ist: '+o[0]+'.'}}
 
+/* Matrizen */
+const SN={kreis:'Kreis',quadrat:'Quadrat',dreieck:'Dreieck',raute:'Raute',pfeil:'Pfeil'},CN=['rot','türkis','gelb'];
+const MAT=[
+ [1,{sh:'row',n:'col'}],[1,{col:'row',n:'col'}],[1,{sh:'col',col:'row'}],
+ [2,{sh:'lat1'}],[2,{sh:'row',col:'col'}],[2,{col:'lat1',sh:'row'}],
+ [3,{sh:'lat1',n:'col'}],[3,{sh:'lat1',col:'lat2'}],[3,{col:'row',n:'lat1'}],[3,{rot:'col',col:'row'}],
+ [4,{sh:'lat1',col:'lat2',n:'col'}],[4,{sh:'row',col:'lat1',n:'lat2'}],[4,{rot:'lat1',col:'row'}],
+ [5,{sh:'lat1',col:'lat2',n:'lat1'}],[5,{rot:'lat1',col:'lat2'}],[5,{n:'sum',col:'row'}],
+ [6,{n:'sum',sh:'lat1'}],[6,{n:'sum',sh:'lat1',col:'lat2'}],[6,{rot:'lat1',col:'lat2',fill:'diag'}],
+ [7,{n:'diff',sh:'lat1',col:'lat2'}],[7,{n:'sum',sh:'lat2',col:'lat1'}],[7,{rot:'lat2',col:'lat1',n:'col'}]
+];
+const MNAME={sh:'Form',col:'Farbe',n:'Anzahl',rot:'Richtung',fill:'Füllung'};
+function genMat(L){const rule=pick(MAT.filter(x=>x[0]<=L&&x[0]>=L-2).map(x=>x[1]));
+ const idx=(p,i,j)=>p=='row'?i:p=='col'?j:p=='lat1'?(i+j)%3:(i+2*j)%3;
+ const vals={sh:shuffle(SH).slice(0,3),col:shuffle([0,1,2]),rot:shuffle([0,90,180,270]).slice(0,3)};
+ const ns=rule.n=='col'||rule.n=='row'?(s=>Math.random()<.5?[s,s+1,s+2]:[s+2,s+1,s])(r(1,3)):shuffle([1,2,3]);
+ let rows=[];if(rule.n=='sum'||rule.n=='diff'){const seen=new Set();while(rows.length<3){const a=r(1,3),b=r(1,3);if(a+b>6||seen.has(a+','+b))continue;seen.add(a+','+b);rows.push(rule.n=='sum'?[a,b,a+b]:[a+b,b,a])}}
+ const base={sh:rule.rot?'pfeil':pick(SH),col:r(0,2),n:1,rot:0,fill:1};
+ const cell=(i,j)=>{const f={...base};
+  if(rule.sh)f.sh=vals.sh[idx(rule.sh,i,j)];if(rule.col)f.col=vals.col[idx(rule.col,i,j)];if(rule.rot)f.rot=vals.rot[idx(rule.rot,i,j)];
+  if(rule.n)f.n=rows.length?rows[i][j]:ns[idx(rule.n,i,j)];if(rule.fill)f.fill=i==j?0:1;return F(f.sh,f.n,f.rot,f.fill,f.col)};
+ const a=cell(2,2),seen=new Set([fk(a)]),d=[],add=g=>{const k=fk(g);if(!seen.has(k)&&d.length<3){seen.add(k);d.push(g)}};
+ const keys=Object.keys(rule);
+ if(Math.random()<.6)add(cell(2,1));
+ for(let t=0;t<60&&d.length<3;t++){const g={...a};const ks=shuffle(keys).slice(0,Math.random()<.7?1:2);
+  for(const k of ks){if(k=='sh')g.sh=pick(vals.sh.filter(x=>x!=a.sh));else if(k=='col')g.col=pick(vals.col.filter(x=>x!=a.col));else if(k=='rot')g.rot=pick(vals.rot.filter(x=>x!=a.rot));else if(k=='fill')g.fill=1-a.fill;else g.n=Math.max(1,Math.min(6,a.n+pick([-1,1,2])))}add(g)}
+ for(let t=0;t<30&&d.length<3;t++)add(mut(a,pick(['fill','col','n'])));
+ const all=shuffle([a,...d]),why=keys.map(k=>{const p=rule[k],nm=MNAME[k];
+  if(p=='sum')return'In jeder Zeile ist die Anzahl rechts die Summe der beiden davor.';if(p=='diff')return'In jeder Zeile gilt: links minus Mitte ergibt rechts.';
+  if(p=='diag')return'Auf der Diagonale von oben links nach unten rechts sind die Figuren leer.';
+  if(p=='row')return'In jeder Zeile bleibt die '+nm+' gleich.';if(p=='col')return'In jeder Spalte bleibt die '+nm+' gleich.';
+  return'Jede '+nm+' kommt in jeder Zeile und jeder Spalte genau einmal vor.'}).join(' ');
+ let g='';for(let i=0;i<3;i++)for(let j=0;j<3;j++)g+=i==2&&j==2?'<div class="fbox q">?</div>':'<div class="fbox">'+drawF(cell(i,j))+'</div>';
+ return{ask:'Welches Bild fehlt unten rechts?',show:'<div class="mat">'+g+'</div>',opts:all.map(drawF),ai:all.indexOf(a),why:why+' Tipp: Schau erst die Zeilen an, dann die Spalten.'}}
+
+/* Analogien */
+const ANA=[[1,'Hund','bellen','Katze','miauen|bellen|Maus|Fell'],[1,'Vogel','Nest','Biene','Bienenstock|Honig|Blüte|Flügel'],[1,'Tag','hell','Nacht','dunkel|Mond|schlafen|kalt'],
+ [1,'Schuh','Fuß','Handschuh','Hand|Finger|Winter|Wolle'],[1,'heiß','kalt','groß','klein|riesig|lang|dick'],[1,'Fisch','Wasser','Vogel','Luft|Nest|Feder|Wurm'],[1,'Auge','sehen','Ohr','hören|riechen|Kopf|laut'],
+ [2,'Kuh','Kalb','Pferd','Fohlen|Stall|Ferkel|Reiter'],[2,'Bäcker','Brot','Tischler','Möbel|Holz|Säge|Werkstatt'],[2,'Winter','Kälte','Sommer','Hitze|Urlaub|Herbst|Eis'],
+ [2,'Stift','schreiben','Pinsel','malen|Farbe|Papier|Haare'],[2,'Finger','Hand','Zeh','Fuß|Nagel|Bein|Schuh'],[2,'schnell','langsam','laut','leise|lärmen|Musik|schrill'],
+ [3,'Kapitän','Schiff','Pilot','Flugzeug|Flughafen|Uniform|Himmel'],[3,'Honig','Biene','Milch','Kuh|Käse|weiß|Glas'],[3,'Minute','Stunde','Tag','Woche|Nacht|Sekunde|Kalender'],
+ [3,'Raupe','Schmetterling','Kaulquappe','Frosch|Fisch|Teich|Ei'],[3,'Arzt','Krankenhaus','Lehrerin','Schule|Tafel|Kinder|Unterricht'],[3,'Essen','Hunger','Trinken','Durst|Wasser|Glas|satt'],
+ [4,'Thermometer','Temperatur','Waage','Gewicht|Länge|Zeit|Küche'],[4,'Kilogramm','Gewicht','Meter','Länge|Zeit|Gewicht|Lineal'],[4,'Wald','Baum','Herde','Tier|Hirte|Weide|Wiese'],
+ [4,'Maler','Bild','Dichter','Gedicht|Feder|Bühne|Wort'],[4,'Anfang','Ende','Quelle','Mündung|Fluss|Wasser|Berg'],[4,'Flügel','Vogel','Flosse','Fisch|Wasser|Schuppe|Meer'],
+ [5,'Hunger','essen','Müdigkeit','schlafen|gähnen|Bett|Nacht'],[5,'Kälte','frieren','Hitze','schwitzen|Sonne|Sommer|trinken'],[5,'Wort','Satz','Buchstabe','Wort|Alphabet|Schrift|Seite'],
+ [5,'Ziegel','Mauer','Faden','Stoff|Nadel|Knäuel|Schere'],[5,'mutig','feige','großzügig','geizig|reich|freundlich|ehrlich'],[5,'Kreis','Kugel','Quadrat','Würfel|Rechteck|Ecke|Pyramide'],
+ [6,'Vergangenheit','gestern','Zukunft','morgen|heute|früher|Uhr'],[6,'Lehrling','Meister','Anfänger','Profi|Schüler|Kurs|Fehler'],[6,'Quelle','Fluss','Samen','Pflanze|Erde|Gärtner|Wasser'],
+ [7,'viel','wenig','immer','nie|oft|manchmal|jetzt'],[7,'Insel','Wasser','Oase','Wüste|Palme|Kamel|Brunnen'],[7,'Dirigent','Orchester','Trainer','Mannschaft|Pfeife|Sportplatz|Spiel']];
+const arw='<span style="font:600 26px Fredoka,sans-serif;align-self:center">→</span>';
+function genAnaW(L){const q=pick(ANA.filter(x=>x[0]<=L&&x[0]>=L-2)),o=q[4].split('|'),m=mc(o[0],o.slice(1));
+ return{ask:'Was passt? Wie das erste Paar, so das zweite.',show:'<div class="row"><span class="chip">'+q[1]+'</span>'+arw+'<span class="chip">'+q[2]+'</span></div><div class="row" style="margin-top:8px"><span class="chip">'+q[3]+'</span>'+arw+'<span class="chip" style="background:var(--gold)">?</span></div>',...m,txt:true,why:q[1]+' und '+q[2]+' gehören so zusammen wie '+q[3]+' und '+o[0]+'.'}}
+function genAnaF(L){const k=L<=2?1:L<=4?2:3;
+ for(let t=0;t<200;t++){const ts=shuffle(['rot','fill','col','n','sh']).slice(0,k);if(ts.includes('rot')&&(ts.includes('n')||ts.includes('sh')))continue;
+  const rf=()=>({sh:pick(SH),n:r(1,3),col:r(0,2),fill:r(0,1),rot:0});const A=rf(),C=rf();
+  const rot=ts.includes('rot');if(rot){A.sh=pick(['pfeil','dreieck']);C.sh=pick(['pfeil','dreieck']);A.n=C.n=1;A.rot=pick([0,90,180,270]);C.rot=pick([0,90,180,270])}
+  const B={...A},D={...C},ex=[];const c2=r(0,2),s2=pick(SH),dl=pick([90,180,270]),dn=r(1,2);
+  for(const x of ts){if(x=='rot'){B.rot+=dl;D.rot+=dl;ex.push('die Figur dreht sich um '+(dl==180?'eine halbe Drehung':'eine Vierteldrehung '+(dl==90?'im':'gegen den')+' Uhrzeigersinn'))}
+   if(x=='fill'){B.fill=1-A.fill;D.fill=1-C.fill;ex.push('voll und leer tauschen')}
+   if(x=='col'){C.col=A.col;B.col=D.col=c2;ex.push('die Farbe wird '+CN[c2])}
+   if(x=='n'){if(C.n==A.n)C.n=A.n%3+1;B.n=A.n+dn;D.n=C.n+dn;ex.push(dn==1?'es kommt eine Figur dazu':'es kommen zwei Figuren dazu')}
+   if(x=='sh'){C.sh=A.sh;B.sh=D.sh=s2;ex.push('aus '+SN[A.sh]+' wird '+SN[s2])}}
+  if((ts.includes('col')&&c2==A.col)||(ts.includes('sh')&&s2==A.sh))continue;
+  const a=F(D.sh,D.n,D.rot,D.fill,D.col),fa=F(A.sh,A.n,A.rot,A.fill,A.col),fc=F(C.sh,C.n,C.rot,C.fill,C.col),fb=F(B.sh,B.n,B.rot,B.fill,B.col);
+  if(fk(fa)==fk(fc)||fk(fa)==fk(fb))continue;
+  const seen=new Set([fk(a)]),d=[],add=g=>{const kk=fk(g);if(!seen.has(kk)&&d.length<3){seen.add(kk);d.push(g)}};
+  for(const x of shuffle(ts)){const g={...a};if(x=='rot')g.rot=C.rot;if(x=='fill')g.fill=C.fill;if(x=='col')g.col=C.col;if(x=='n')g.n=C.n;if(x=='sh')g.sh=C.sh;add(F(g.sh,g.n,g.rot,g.fill,g.col))}
+  for(let u=0;u<40&&d.length<3;u++){const x=pick(ts);let g={...a};if(x=='rot')g.rot=(a.rot+pick([90,180,270]))%360;else if(x=='n')g.n=Math.max(1,Math.min(6,a.n+pick([-1,1])));else g=mut(a,x=='sh'?'sh':x=='col'?'col':'fill');add(g)}
+  for(let u=0;u<30&&d.length<3;u++)add(mut(a,pick(['col','fill','n'])));
+  if(d.length<3)continue;
+  const all=shuffle([a,...d]),fb_=f=>'<div class="fbox">'+drawF(f)+'</div>';
+  return{ask:'Welche Figur passt? Wie oben, so unten.',show:'<div class="row">'+fb_(fa)+arw+fb_(fb)+'</div><div class="row" style="margin-top:8px">'+fb_(fc)+arw+'<div class="fbox q">?</div></div>',opts:all.map(drawF),ai:all.indexOf(a),why:'Von links nach rechts: '+ex.filter(Boolean).join(' und ')+'. Unten passiert genau dasselbe.'}}
+ return genAnaW(L)}
+const genAna=L=>Math.random()<.5?genAnaF(L):genAnaW(L);
+
+/* Was passt nicht? (Figuren) */
+function chiral(k){for(let t=0;t<400;t++){const c=poly(k),n=norm(c);if(Math.max(...n.map(p=>p[0]))>3||Math.max(...n.map(p=>p[1]))>3)continue;
+ const R=rots(c),RK=uniq(R.map(key)),M=rots(mir(c)).map(key);if(M.some(m=>RK.includes(m))||RK.length<3)continue;return c}return null}
+const ODD=[
+ [1,()=>{const s=pick(SH),c=r(0,2),o=pick(SH.filter(x=>x!=s));return{f:[0,1,2].map(()=>F(s,r(1,4),0,1,c)),o:F(o,r(1,4),0,1,c),t:'Die anderen drei haben dieselbe Form.'}}],
+ [1,()=>{const c=r(0,2),n=r(1,4),o=(c+r(1,2))%3,sh=shuffle(SH);return{f:[0,1,2].map(i=>F(sh[i],n,0,1,c)),o:F(sh[3],n,0,1,o),t:'Die anderen drei haben dieselbe Farbe.'}}],
+ [2,()=>{const c=r(0,2),sh=shuffle(SH);return{f:[0,1,2].map(i=>F(sh[i],r(1,4),0,1,c)),o:F(sh[3],r(1,4),0,1,(c+r(1,2))%3),t:'Die anderen drei haben dieselbe Farbe.'}}],
+ [2,()=>{const sh=shuffle(SH),c=shuffle([0,1,2,r(0,2)]);return{f:[0,1,2].map(i=>F(sh[i],r(1,3),0,1,c[i])),o:F(sh[3],r(1,3),0,0,c[3]),t:'Die anderen drei sind ausgemalt, diese ist leer.'}}],
+ [3,()=>{const n=r(2,5),sh=shuffle(SH),c=shuffle([0,1,2,r(0,2)]);return{f:[0,1,2].map(i=>F(sh[i],n,0,1,c[i])),o:F(sh[3],n+pick([-1,1]),0,1,c[3]),t:'Bei den anderen dreien ist die Anzahl gleich ('+n+').'}}],
+ [3,()=>{const ro=pick([0,90,180,270]),c=shuffle([0,1,2,r(0,2)]),fl=shuffle([0,1,r(0,1),r(0,1)]);return{f:[0,1,2].map(i=>F('pfeil',1,ro,fl[i],c[i])),o:F('pfeil',1,ro+pick([90,180,270]),fl[3],c[3]),t:'Die anderen drei Pfeile zeigen in dieselbe Richtung.'}}],
+ [4,'poly',5],[5,'poly',6],
+ [5,()=>{const n=r(2,5),sh=shuffle(SH),c=shuffle([0,1,2,r(0,2)]),fl=shuffle([0,1,r(0,1),r(0,1)]);return{f:[0,1,2].map(i=>F(sh[i],n,0,fl[i],c[i])),o:F(sh[3],n+pick([-1,1]),0,fl[3],c[3]),t:'Bei den anderen dreien ist die Anzahl gleich ('+n+'). Form, Farbe und Füllung sind hier egal.'}}],
+ [6,()=>{const base=shuffle([['dreieck',3],['quadrat',4],['raute',4]]),c=shuffle([0,1,2,r(0,2)]),od=pick([['dreieck',pick([2,5])],['quadrat',pick([3,5])],['raute',pick([3,5])]]);
+  return{f:base.map((b,i)=>F(b[0],b[1],0,1,c[i])),o:F(od[0],od[1],0,1,c[3]),t:'Bei den anderen dreien ist die Anzahl genauso groß wie die Zahl der Ecken der Form.'}}],
+ [6,'poly',7],[7,'poly',8]
+];
+function genOdd(L){
+ for(let t=0;t<80;t++){const p=pick(ODD.filter(x=>x[0]<=L&&x[0]>=L-2));
+  if(p[1]=='poly'){const c=chiral(p[2]);if(!c)continue;const R=shuffle(rots(c)).filter((m,i,a)=>a.findIndex(z=>key(z)==key(m))==i).slice(0,3),o=pick(rots(mir(c)));
+   const all=shuffle([...R,o]);return{ask:'Welche Figur passt nicht zu den anderen?',show:'',opts:all.map(drawP),ai:all.indexOf(o),why:'Die anderen drei sind dieselbe Figur, nur gedreht. Diese hier ist gespiegelt.'}}
+  const q=p[1](),all=[...q.f,q.o],ks=new Set(all.map(fk));if(ks.size<4)continue;
+  let bad=false;for(const a of ['sh','n','col','fill','rot']){const cnt={};all.forEach(f=>cnt[f[a]]=(cnt[f[a]]||0)+1);for(const v in cnt)if(cnt[v]==3&&String(q.o[a])==v)bad=true}
+  if(bad)continue;const sh=shuffle(all);return{ask:'Welche Figur passt nicht zu den anderen?',show:'',opts:sh.map(drawF),ai:sh.indexOf(q.o),why:q.t}}
+ return genOdd(Math.max(1,L-1))}
+
 /* Zeitspiele */
-function genRech(L){let a;
- if(L==1)a=[r(1,9),r(1,9)];else if(L==2)a=[r(1,9),r(1,9),r(1,9)];else if(L==3)a=[r(11,49),r(2,9)];else if(L==4)a=[r(11,49),r(11,39)];else a=[r(2,9),r(2,9),r(2,9),r(2,9)];
- return{q:'<div class="big">'+a.join(' + ')+'</div>',ans:String(a.reduce((x,y)=>x+y,0))}}
+const RQ='<span style="color:var(--coral)">?</span>';
+const RT={
+ add20:()=>{const a=r(3,15),b=r(2,20-a);return[a+' + '+b,a+b]},sub20:()=>{const a=r(8,20),b=r(2,a-1);return[a+' − '+b,a-b]},
+ add100:()=>{const a=r(12,89),b=r(3,9);return[a+' + '+b,a+b]},sub100:()=>{const a=r(21,99),b=r(3,9);return[a+' − '+b,a-b]},
+ mul:()=>{const a=r(2,10),b=r(2,10);return[a+' · '+b,a*b]},div:()=>{const a=r(2,10),b=r(2,10);return[a*b+' : '+a,b]},
+ add2:()=>{const a=r(12,68),b=r(11,99-a);return[a+' + '+b,a+b]},sub2:()=>{const a=r(40,99),b=r(11,a-10);return[a+' − '+b,a-b]},
+ gapA:()=>{const a=r(6,60),b=r(5,39);return[RQ+' + '+b+' = '+(a+b),a]},gapM:()=>{const a=r(2,10),b=r(2,10);return[a+' · '+RQ+' = '+a*b,b]},
+ add3:()=>{const a=r(11,89)*10,b=r(2,9)*10;return[a+' + '+b,a+b]},sub3:()=>{const a=r(20,99)*10,b=r(2,9)*10;return[a+' − '+b,a-b]},
+ mulB:()=>{const a=r(11,25),b=r(2,9);return[a+' · '+b,a*b]},divB:()=>{const b=r(11,25),a=r(2,9);return[a*b+' : '+a,b]},
+ add3b:()=>{const a=r(101,899),b=r(11,99);return[a+' + '+b,a+b]},
+ pvs:()=>{const a=r(2,9),b=r(2,9),c=r(2,20);return Math.random()<.5?[a+' · '+b+' + '+c,a*b+c]:[c+' + '+a+' · '+b,a*b+c]},
+ pvs2:()=>{const a=r(3,9),b=r(3,9),c=r(1,a*b-1);return[a+' · '+b+' − '+c,a*b-c]},klam:()=>{const a=r(2,9),b=r(2,9),c=r(2,6);return['('+a+' + '+b+') · '+c,(a+b)*c]}
+};
+const RL=[['add20','sub20'],['add100','sub100','mul','mul'],['mul','div','add100','sub100'],['add2','sub2','mul','div'],['gapA','gapM','add3','sub3','div'],['mulB','divB','add3b','gapM','sub2'],['pvs','pvs2','klam','mulB','divB']];
+function genRech(L){const [q,a]=RT[pick(RL[Math.min(L,MAX)-1])]();return{q:'<div class="big" style="font-size:clamp(32px,8vw,56px)">'+q+'</div>',ans:String(a)}}
 function genVgl(L){const n=L+2,a=Array.from({length:n},(_,i)=>i?r(0,9):r(1,9));let b=a.slice();const same=Math.random()<.5;
  if(!same){if(Math.random()<.5){const i=r(0,n-1);b[i]=(b[i]+r(1,8))%10;if(i==0&&b[0]==0)b[0]=1}else{const i=r(0,n-2);if(b[i]==b[i+1])b[i+1]=(b[i+1]+1)%10;else[b[i],b[i+1]]=[b[i+1],b[i]]}}
  return{q:'<div class="cmp">'+a.join('')+'</div><div class="cmp">'+b.join('')+'</div>',ans:a.join()==b.join()?'gleich':'verschieden'}}
@@ -321,9 +442,12 @@ const GAMES=[
  {id:'buch',t:'Buchstabenreihen',d:'Welcher Buchstabe kommt als Nächstes?',ico:'A C ?',k:'quiz',gen:genBuch},
  {id:'fig',t:'Figurenreihen',d:'Formen drehen, wechseln, werden mehr.',ico:'<svg width="40" height="40" viewBox="-50 -50 100 100">'+shp('pfeil',0,0,34,1,'#1f8a9a')+'</svg>',k:'quiz',gen:genFig},
  {id:'raum',t:'Dreh-Detektiv',d:'Gedreht oder gespiegelt? Training fürs Raumdenken.',ico:'<svg width="40" height="40" viewBox="0 0 60 60"><rect x="5" y="5" width="16" height="16" fill="#ff6b4a"/><rect x="5" y="22" width="16" height="16" fill="#ff6b4a"/><rect x="5" y="39" width="16" height="16" fill="#ff6b4a"/><rect x="22" y="39" width="16" height="16" fill="#ff6b4a"/></svg>',k:'quiz',gen:genRaum},
+ {id:'mat',t:'Muster-Matrix',d:'Welches Bild fehlt im 3×3-Muster? Zeilen und Spalten folgen einer Regel.',ico:'<svg width="40" height="40" viewBox="0 0 60 60">'+[0,1,2].map(i=>[0,1,2].map(j=>i+j<4?`<rect x="${2+j*20}" y="${2+i*20}" width="16" height="16" rx="3" fill="${COL[(i+j)%3]}"/>`:`<rect x="${2+j*20}" y="${2+i*20}" width="16" height="16" rx="3" fill="none" stroke="#f2b632" stroke-width="3"/>`).join('')).join('')+'</svg>',k:'quiz',gen:genMat},
+ {id:'ana',t:'Passt wie …',d:'Analogien: Wie A zu B, so C zu …? Mit Wörtern und Figuren.',ico:'A:B',k:'quiz',gen:genAna},
+ {id:'odd',t:'Wer passt nicht?',d:'Drei Figuren haben etwas gemeinsam. Finde die vierte.',ico:'<svg width="40" height="40" viewBox="-50 -50 100 100">'+shp('kreis',-22,-22,15,1,COL[1])+shp('kreis',22,-22,15,1,COL[1])+shp('kreis',-22,22,15,1,COL[1])+shp('dreieck',22,24,17,1,COL[0])+'</svg>',k:'quiz',gen:genOdd},
  {id:'gem',t:'Was gehört zusammen?',d:'Oberbegriffe, Gemeinsamkeiten, Was passt nicht?',ico:'A=B',k:'quiz',gen:genGem},
  {id:'wis',t:'Wissenskiste',d:'Kleine Fragen über die Welt.',ico:'?',k:'quiz',gen:genWis},
- {id:'rech',t:'Rechenflitzer',d:'Wie viele Plusaufgaben schaffst du in 90 Sekunden?',ico:'7+5',k:'speed',dur:90,gen:genRech,pad:true},
+ {id:'rech',t:'Rechenflitzer',d:'Wie viele Rechenaufgaben schaffst du in 90 Sekunden?',ico:'7·5',k:'speed',dur:90,gen:genRech,pad:true},
  {id:'vgl',t:'Zahlen-Adlerauge',d:'Sind die beiden Zahlen gleich? 60 Sekunden.',ico:'38 83',k:'speed',dur:60,gen:genVgl},
  {id:'wort',t:'Wörter-Wirbel',d:'Eine Minute: so viele Wörter wie möglich sagen.',ico:'B…',k:'word'}
 ];
@@ -375,7 +499,7 @@ function island(pearls, target = $('#isle')) {
 /* ---------- Startseite ---------- */
 function home(){island(S.pearls);$('#pearls').textContent=S.pearls;$('#days').textContent=S.days.length;
  const sug=GAMES.slice().sort((a,b)=>G(a.id).last-G(b.id).last).slice(0,2).map(g=>g.id);
- $('#grid').innerHTML=GAMES.map(g=>{const s=G(g.id);return`<button class="game" data-id="${g.id}">${sug.includes(g.id)?'<span class="tag">Vorschlag</span>':''}<span class="ico">${g.ico}</span><span><h3>${g.t}</h3><p>${g.d}</p>${g.k=='word'?'':'<span class="dots" aria-label="Stufe '+s.lvl+'">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=s.lvl?'on':'')+'"></i>').join('')+'</span>'}</span></button>`}).join('');
+ $('#grid').innerHTML=GAMES.map(g=>{const s=G(g.id);return`<button class="game" data-id="${g.id}">${sug.includes(g.id)?'<span class="tag">Vorschlag</span>':''}<span class="ico">${g.ico}</span><span><h3>${g.t}</h3><p>${g.d}</p>${g.k=='word'?'':'<span class="dots" aria-label="Stufe '+s.lvl+'">'+Array.from({length:MAX},(_,i)=>i+1).map(i=>'<i class="'+(i<=s.lvl?'on':'')+'"></i>').join('')+'</span>'}</span></button>`}).join('');
  $('#ptab').innerHTML='<div class="scroll"><table><tr><th>Spiel</th><th>Stufe</th><th>Runden</th><th>Treffer</th></tr>'+GAMES.map(g=>{const s=G(g.id);return`<tr><td>${g.t}</td><td class="n">${g.k=='word'?'–':s.lvl}</td><td class="n">${s.plays}</td><td class="n">${g.k=='word'?'Rekord '+s.best:s.tot?Math.round(s.right/s.tot*100)+' %':'–'}</td></tr>`}).join('')+'</table></div>';bkInfo()}
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)start(GAMES.find(g=>g.id==b.dataset.id))});
 
@@ -388,11 +512,11 @@ function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();S.pearls
  stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg viewBox="0 0 400 230" style="width:100%;max-width:360px" id="mini"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
  island(S.pearls, $('#mini'));
  $('#again').onclick=()=>start(g);$('#home').onclick=close}
-function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#prog').innerHTML='';$('#play').scrollTop=0;
+function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#plvl').hidden=g.k=='word';$('#plvl').textContent='Stufe '+G(g.id).lvl;$('#prog').innerHTML='';$('#play').scrollTop=0;
  if(g.k=='quiz')quiz(g);else if(g.k=='speed')speedIntro(g);else word(g)}
 
 function quiz(g){const s=G(g.id),N=8;let i=0,ok=0;$('#prog').innerHTML='<i></i>'.repeat(N);
- const next=()=>{if(i>=N){let m=ok+' von '+N+' auf Anhieb richtig.';if(ok>=7&&s.lvl<5){s.lvl++;m+=' Neue Stufe freigeschaltet: Stufe '+s.lvl+'!'}else if(ok<=3&&s.lvl>1)s.lvl--;s.right+=ok;s.tot+=N;return finish(g,ok+3,m)}
+ const next=()=>{if(i>=N){let m=ok+' von '+N+' auf Anhieb richtig.';if(ok>=7&&s.lvl<MAX){s.lvl++;m+=' Neue Stufe freigeschaltet: Stufe '+s.lvl+'!'}else if(ok<=3&&s.lvl>1)s.lvl--;s.right+=ok;s.tot+=N;return finish(g,ok+3,m)}
   const q=g.gen(s.lvl);stage().innerHTML=`<div class="ask">${q.ask}</div>${q.show}<div class="opts">${q.opts.map((o,j)=>`<button class="opt${q.txt?' txt':''}" data-j="${j}">${o}</button>`).join('')}</div><div id="fb"></div>`;
   let done=false;stage().querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||done)return;done=true;const j=+b.dataset.j,dot=$('#prog').children[i];
    stage().querySelectorAll('.opt')[q.ai].classList.add('good');
@@ -410,7 +534,7 @@ function speed(g){const s=G(g.id);let left=g.dur,ok=0,n=0,q,inp='',lock=false;
   if(!g.pad)return answer(k);if(k=='del')inp=inp.slice(0,-1);else if(k=='ok'){if(inp)answer(inp);return}else if(inp.length<3)inp+=k;$('#in').textContent=inp||' '};
  show();timer=setInterval(()=>{left--;$('#tb').style.width=(left/g.dur*100)+'%';if(left<=0){clearInterval(timer);
   const acc=n?ok/n:0;let m='Du hast '+ok+' Aufgaben richtig gelöst.';if(ok>s.best&&s.best)m+=' Das ist dein neuer Bestwert!';s.best=Math.max(s.best,ok);
-  if(acc>=.9&&ok>=(g.pad?14:16)&&s.lvl<5){s.lvl++;m+=' Nächstes Mal wird es etwas kniffliger (Stufe '+s.lvl+').'}else if(n>=4&&acc<.6&&s.lvl>1)s.lvl--;
+  if(acc>=.9&&ok>=(g.pad?14:16)&&s.lvl<MAX){s.lvl++;m+=' Nächstes Mal wird es etwas kniffliger (Stufe '+s.lvl+').'}else if(n>=4&&acc<.6&&s.lvl>1)s.lvl--;
   s.right+=ok;s.tot+=n;finish(g,Math.max(3,Math.ceil(ok/2)),m)}},1000)}
 
 function word(g){const s=G(g.id),p=pick(WP);stage().innerHTML=`<div class="end"><p class="ask">Sag so viele wie möglich in einer Minute:</p><div class="cmp" style="letter-spacing:0;font-size:28px">${p}</div><p>Jemand anderes tippt für jedes Wort auf +1 – oder du selbst.</p><div class="row"><button class="btn" id="go">Start</button><button class="btn alt" id="oth">Andere Aufgabe</button></div></div>`;
@@ -424,7 +548,7 @@ const enc=o=>{const g={};for(const k in o.g){const s=o.g[k];g[k]=[s.lvl,s.plays,
  return'KI1:'+btoa(JSON.stringify([o.pearls,o.days.length,o.days[o.days.length-1]||'',g]))};
 const dec=t=>{const m=t.replace(/\s+/g,'').match(/KI1:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const a=JSON.parse(atob(m[1]));
  if(!Array.isArray(a)||typeof a[0]!='number'||typeof a[3]!='object')throw 0;const g={};
- for(const k in a[3]){const v=a[3][k].map(Number);g[k]={lvl:Math.min(5,Math.max(1,v[0]||1)),plays:v[1]||0,right:v[2]||0,tot:v[3]||0,best:v[4]||0,last:0}}
+ for(const k in a[3]){const v=a[3][k].map(Number);g[k]={lvl:Math.min(MAX,Math.max(1,v[0]||1)),plays:v[1]||0,right:v[2]||0,tot:v[3]||0,best:v[4]||0,last:0}}
  const n=Math.max(0,a[1]|0),days=Array.from({length:Math.max(0,n-1)},(_,i)=>'alt'+i);if(n)days.push(String(a[2]));
  return{pearls:Math.max(0,a[0]|0),days,g,lastBk:Date.now()}};
 function bkInfo(){const l=S.lastBk,days=l?Math.floor((Date.now()-l)/864e5):null,el=$('#bkinfo');
