@@ -1,6 +1,6 @@
 # Knobelinsel
 
-Spielerisches Denktraining für Grundschulkinder (Zahlen-, Buchstaben- und Figurenreihen, Raumvorstellung, Gemeinsamkeiten, Wissen, Kopfrechnen, Zahlenvergleich, Wortflüssigkeit).
+Spielerisches Denktraining für Grundschulkinder (Zahlen-, Buchstaben- und Figurenreihen, Matrizen, Analogien, Figuren-Klassifikation, Raumvorstellung, Gemeinsamkeiten, Wissen, Kopfrechnen, Zahlenvergleich, Wortflüssigkeit).
 
 ## Online stellen (GitHub Pages)
 1. Alle Dateien dieses Ordners in ein öffentliches Repo hochladen.
