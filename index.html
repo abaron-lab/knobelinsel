@@ -102,12 +102,12 @@ body{background:light-dark(#faf8ef,#10262d)}
 .stats{margin:18px 0 0}.stat{border-radius:99px;border:1px solid var(--line);font-size:16px}
 .island-frame{position:relative;overflow:hidden;border:5px solid var(--card);border-radius:32px;box-shadow:0 10px 24px #12313a15;background:var(--sky)}
 .end .isle{max-width:360px}
-.isle-depth{
-  transform:translate(calc(var(--isle-x, 0px) * var(--depth, 1)),calc(var(--isle-y, 0px) * var(--depth, 1)));
+.isle-sky-motion{
+  transform:translate(calc(var(--isle-x, 0px) * var(--sky-motion, 1)),calc(var(--isle-y, 0px) * var(--sky-motion, 1)));
   transition:transform 480ms ease-out;
 }
-.isle-tracking .isle-depth{transition-duration:100ms}
-.isle-sky{--depth:.35}
+.isle-tracking .isle-sky-motion{transition-duration:100ms}
+.isle-sun{--sky-motion:.45}
 .isle-glints,.isle-shore{fill:none;stroke-linecap:round}
 .isle-glints path{opacity:.26;animation:isle-glint 6s ease-in-out infinite}
 .isle-glints path:nth-child(2){animation-delay:-3s}
@@ -127,7 +127,7 @@ body{background:light-dark(#faf8ef,#10262d)}
 @keyframes isle-fade{from{opacity:.85}to{opacity:0}}
 @keyframes isle-ripple{from{transform:scale(.3)}to{transform:scale(1.7)}}
 @media(prefers-reduced-motion:reduce){
-  .isle-depth{transform:none;transition:none}
+  .isle-sky-motion{transform:none;transition:none}
   .isle-glints path,.isle-shore path,.isle-rings ellipse{animation:none}
   .isle-rings,.isle-spark{animation-duration:320ms}
 }
@@ -539,23 +539,21 @@ function island(pearls, target = $('#isle')) {
     </defs>
     <rect width="400" height="230" fill="var(--sky)"/>
     <g pointer-events="none">
-      <g class="isle-depth isle-sky">
-        <path d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>
-        ${pearls < 1000 ? '<circle cx="340" cy="45" r="20" fill="#f9d976"/>' : ''}
-      </g>
+      <path class="isle-sky-motion isle-clouds" d="M22 61q0-5 8-5 4-13 15-6 10-5 14 6 9 0 9 5z M234 41q0-4 6-5 5-10 13-4 9-2 12 9z" fill="#fff" opacity=".8"/>
+      ${unlocked < 1000 ? '<circle class="isle-sky-motion isle-sun" cx="340" cy="45" r="20" fill="#f9d976"/>' : ''}
       <rect y="${waterline}" width="400" height="${230-waterline}" fill="url(#${lagoon})"/>
       <g clip-path="url(#${lagoon}-surface)">
         <g class="isle-glints" stroke="#dcfff3" opacity=".65">
           <path d="M11 157h17 m6 0h8 M135 205h15 m11 0h24 M326 215h32 m8 0h9"/>
           <path d="M357 153h22 M16 220h32 m9 0h10 M205 218h27 M370 190h15"/>
         </g>
-        <g class="isle-depth isle-shore" stroke="#d8fff1" opacity=".8">
+        <g class="isle-shore" stroke="#d8fff1" opacity=".8">
           <path d="M43 177q11 11 38 14 M102 193q58 10 126 7 M265 196q31 -2 55 -9" stroke-width="1.5"/>
           <path d="M61 191q16 5 31 6 M148 200q64 8 130 0 M329 187q18 -4 27 -12"/>
         </g>
         <g class="isle-water-feedback"></g>
       </g>
-      <g class="isle-depth isle-art">
+      <g class="isle-art">
         <image data-src="assets/island/${unlocked}.webp" width="400" height="230" visibility="hidden"/>
         <g class="isle-treasures" visibility="hidden">
           ${(S.ms||[]).map(id => `<image data-src="assets/island/m-${id}.webp" width="400" height="230" visibility="hidden"/>`).join('')}
@@ -605,8 +603,8 @@ function enableIslandMotion(target, waterline) {
     const x = (event.clientX - bounds.left) / bounds.width - .5;
     const y = (event.clientY - bounds.top) / bounds.height - .5;
     target.classList.add('isle-tracking');
-    target.style.setProperty('--isle-x', `${x * 8}px`);
-    target.style.setProperty('--isle-y', `${y * 5}px`);
+    target.style.setProperty('--isle-x', `${x * 7}px`);
+    target.style.setProperty('--isle-y', `${y * 4}px`);
   };
   target.onpointerleave = target.onpointercancel = reset;
 
