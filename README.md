@@ -11,3 +11,11 @@ Spielerisches Denktraining für Grundschulkinder (Zahlen-, Buchstaben- und Figur
 Link in Safari öffnen → Teilen-Symbol → „Zum Home-Bildschirm“. Danach nur noch über das Symbol spielen – die Home-Bildschirm-App hat einen eigenen Speicher.
 
 Der Spielstand liegt nur auf dem Gerät. Sicherung: Elternbereich → „Fortschritt sichern“.
+
+## Inselmodelle in Blender
+
+`knobelinsel.blend` enthält die Startinsel und eine Sammlung pro Freischaltstufe.
+Zum Rendern einer Stufe im Outliner die Sammlungen oberhalb des gewünschten
+Perlenstands für das Rendering ausblenden. Die Kamera und das Ausgabeformat
+(WebP mit Transparenz, 800 × 460 Pixel) sind in der Szene eingestellt.
+Den Render unter `assets/island/<Perlenstand>.webp` speichern.
