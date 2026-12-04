@@ -53,7 +53,7 @@ h2{font-size:26px;margin-bottom:14px}
 details.par{background:var(--card);border-radius:20px;padding:4px 20px}
 details.par summary{font-family:Fredoka,sans-serif;font-size:20px;cursor:pointer;padding:14px 0;min-height:44px}
 details.par li{margin-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right}
 .btn{background:var(--coral);color:#fff;border-radius:14px;padding:10px 22px;font-weight:700;font-size:18px}
 .btn.alt{background:var(--bg);color:var(--ink)}
 textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);word-break:break-all}
@@ -62,6 +62,7 @@ textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;bord
 /* Spiel-Ebene */
 #play{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;overflow-y:auto}
 #play[hidden]{display:none}
+#play:has(#pause:not([hidden])) .stage{visibility:hidden}
 .lvl{background:var(--card);border-radius:99px;padding:3px 10px;font:700 13px Nunito,sans-serif;white-space:nowrap;color:var(--sea);display:inline-block;margin-top:3px}
 .bar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,12px);background:var(--sky)}
 .bar h3{font-size:20px;flex:1;min-width:0;line-height:1.1}
@@ -168,6 +169,17 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
 .game:nth-child(3n) .ico{background:light-dark(#ffe7db,#513c37);color:light-dark(#903e29,#ffc6ae)}
 .tag{background:light-dark(#216655,#ace4cb);color:light-dark(#fff,#18372d)}
 .scroll{overflow-x:auto}
+.game.test{grid-column:1/-1;grid-template-columns:54px minmax(0,1fr);background:linear-gradient(110deg,light-dark(#fff7e4,#2a3a33),var(--card) 70%);border-color:light-dark(#f0d8a0,#4d5a45)}
+.game.test .ico{background:light-dark(#fde2a8,#5a4a2a);color:light-dark(#71471a,#ffe3a2)}
+.game.test small{font-weight:700;color:var(--sea);font-size:14px}
+.tlist{text-align:left;margin:0;padding-left:1.4em;width:100%;max-width:420px}.tlist li{padding:3px 0}.tlist li span{font-weight:700}.tlist small{color:var(--soft);display:block;font-size:14px}
+.tline{display:flex;align-items:center;gap:10px}.tline .timer{flex:1}#tt{font:600 18px Fredoka,sans-serif;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}#tt.low{color:var(--coral)}
+.prog i.dn{background:var(--sea)}.opt.sel{border-color:var(--sea)}.cmp.no{background:var(--no)}
+.dots.big5 i{width:14px;height:14px}.tres td{border:0;padding:5px 8px}.tres td:first-child{font-weight:700}.up{color:var(--okb);font-weight:700}
+.rv{display:flex;flex-direction:column;gap:12px;border-bottom:2px dashed var(--line);padding-bottom:18px}.rv .opt{min-height:56px}
+.ttab td.pc{background:color-mix(in srgb,var(--okb) calc(var(--p)*55%),transparent)}.ttab tr.sum td{font-weight:700}
+#pause{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);display:grid;place-items:center;padding:20px}#pause[hidden]{display:none}
+#pause>div{background:var(--card);border-radius:24px;padding:28px;max-width:420px;text-align:center;display:flex;flex-direction:column;gap:14px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.hero .wrap,.grid{grid-template-columns:minmax(0,1fr)}.island-frame{max-width:460px;width:100%;margin:auto}.game{padding:15px 16px}.hero h1{font-size:clamp(40px,12vw,64px)}}
 </style>
@@ -195,7 +207,7 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
 <section class="band" style="padding-top:0"><div class="wrap">
 <details class="par">
   <summary>Für Eltern: so ist die App gedacht<span class="dot" id="bkdot" hidden></span></summary>
-  <p>Die zwölf Spiele decken die Aufgabentypen ab, die im Berliner Schnelllerner-Test sehr wahrscheinlich vorkommen (Zahlen-, Buchstaben- und Figurenreihen, Matrizen, Analogien, Figuren-Klassifikation, Raumvorstellung, Gemeinsamkeiten, Wortflüssigkeit, schnelles Rechnen und Vergleichen, Allgemeinwissen). Die echten Testaufgaben sind geschützt – hier geht es um Vertrautheit mit den Formaten, nicht um Auswendiglernen.</p>
+  <p>Die zwölf Spiele und der Probetest decken die Aufgabentypen ab, die im Berliner Schnelllerner-Test sehr wahrscheinlich vorkommen (Zahlen-, Buchstaben- und Figurenreihen, Matrizen, Analogien, Figuren-Klassifikation, Raumvorstellung, Gemeinsamkeiten, Wortflüssigkeit, schnelles Rechnen und Vergleichen, Allgemeinwissen). Die echten Testaufgaben sind geschützt – hier geht es um Vertrautheit mit den Formaten, nicht um Auswendiglernen.</p>
   <ul>
     <li><b>Weniger ist mehr:</b> 2–3 Mal pro Woche 10–15 Minuten reichen völlig. Lieber aufhören, solange es Spaß macht.</li>
     <li><b>Die Schwierigkeit passt sich an:</b> Jedes Spiel hat 7 Stufen und startet auf Stufe 2 (Niveau Klasse 3). Stufe 5 entspricht etwa dem Ziel Ende Klasse 4, Stufe 6–7 ist Reserve nach oben. Wer fast alles richtig hat, steigt auf; wer oft danebenliegt, bekommt wieder leichtere Aufgaben – ohne Hinweis darauf.</li>
@@ -203,7 +215,8 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
     <li><b>Kein Druck eingebaut:</b> Es gibt keine Bestenliste, keine Serien, die abreißen, und Perlen gibt es auch fürs Mitmachen. Bei Fehlern erklärt die App die Regel.</li>
     <li><b>Laut denken lassen:</b> „Wie bist du drauf gekommen?“ trainiert mehr als jede weitere Aufgabe.</li>
     <li><b>Offline ergänzen:</b> Vorlesen und Lesen (Wortschatz), Tangram und LEGO nach Plan (Raum), Kinderlexikon und Museumsbesuche (Wissen), Knobelaufgaben der Mathe-Olympiade Klasse 3/4.</li>
-    <li><b>Zeitlinie:</b> 2027 ganz entspannt spielen. Erst in den Wochen vor dem Test (voraussichtlich Januar 2028) ein- bis zweimal die Zeitspiele am Stück machen, damit Tempo vertraut ist.</li>
+    <li><b>Probetest:</b> 7 Teile mit Uhr (etwa 15 Minuten), feste Schwierigkeit, ohne Rückmeldung während der Aufgaben – wie im echten Test. Am Ende sieht Ihr Kind, wo es mehr geschafft hat als beim letzten Mal, und kann die kniffligen Aufgaben mit Erklärung nachschauen. Die normalen Spielstufen ändert er nicht. Unten steht der Verlauf pro Bereich.</li>
+    <li><b>Zeitlinie:</b> 2027 ganz entspannt spielen und etwa alle 4–6 Wochen einen Probetest machen. In den Wochen vor dem Test (voraussichtlich Januar 2028) ein- bis zweimal pro Woche, damit Tempo und Ablauf vertraut sind.</li>
   </ul>
   <p>Fortschritt wird nur in diesem Browser auf diesem Gerät gespeichert.</p>
   <div id="ptab"></div>
@@ -221,6 +234,7 @@ main h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;margin-bottom:24px
 <div id="play" hidden>
   <div class="bar"><button class="btn alt" id="back" aria-label="Zurück">←</button><div style="flex:1;min-width:0"><h3 id="ptitle"></h3><span class="lvl" id="plvl"></span></div><div class="prog" id="prog"></div></div>
   <div class="stage" id="stage"></div>
+  <div id="pause" hidden><div><h2>Pause</h2><p>Die Uhr ist angehalten. Die Aufgabe ist versteckt, bis du weitermachst.</p><button class="btn" id="pgo">Weitermachen</button><button class="btn alt" id="pend">Probetest abbrechen</button><p class="bk" style="margin:0">Beim Abbrechen wird dieser Probetest nicht gespeichert.</p></div></div>
 </div>
 
 <script src="assets/island/wind/layout.js"></script>
@@ -836,20 +850,21 @@ function enableIslandMotion(target, waterline, stage, treasureLayer) {
 /* ---------- Startseite ---------- */
 function home(){checkSpecial();island(S.pearls);$('#pearls').textContent=S.pearls;$('#days').textContent=S.days.length;
  const sug=GAMES.slice().sort((a,b)=>G(a.id).last-G(b.id).last).slice(0,2).map(g=>g.id);
- $('#grid').innerHTML=GAMES.map(g=>{const s=G(g.id);return`<button class="game" data-id="${g.id}">${sug.includes(g.id)?'<span class="tag">Vorschlag</span>':''}<span class="ico">${g.ico}</span><span><h3>${g.t}</h3><p>${g.d}</p>${g.k=='word'?'':'<span class="dots" aria-label="Stufe '+s.lvl+'">'+Array.from({length:MAX},(_,i)=>i+1).map(i=>'<i class="'+(i<=s.lvl?'on':'')+'"></i>').join('')+'</span>'}</span></button>`}).join('');
- $('#ptab').innerHTML='<div class="scroll"><table><tr><th>Spiel</th><th>Stufe</th><th>Runden</th><th>Treffer</th></tr>'+GAMES.map(g=>{const s=G(g.id);return`<tr><td>${g.t}</td><td class="n">${g.k=='word'?'–':s.lvl}</td><td class="n">${s.plays}</td><td class="n">${g.k=='word'?'Rekord '+s.best:s.tot?Math.round(s.right/s.tot*100)+' %':'–'}</td></tr>`}).join('')+'</table></div>';bkInfo()}
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)start(GAMES.find(g=>g.id==b.dataset.id))});
+ const tl=(S.tests||[]).at(-1),tdays=tl?Math.floor((Date.now()-tl.d)/864e5):null;
+ $('#grid').innerHTML=`<button class="game test" data-id="test">${!tl?'<span class="tag">Neu</span>':tdays>=28?'<span class="tag">Mal wieder?</span>':''}<span class="ico"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="23" r="14" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 23V14M15 4h10M31 10l3-3" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span><span><h3>Probetest</h3><p>Wie im echten Test: 7 Teile mit Uhr – Zahlen, Figuren, Drehen, Matrizen, Analogien, Wer passt nicht? und Rechnen. Etwa 15 Minuten.</p><small>${tl?'Letztes Mal am '+dmy(tl.d)+': '+Math.round(tAll(tl)*100)+' %':'Noch nie gemacht – trau dich!'}</small></span></button>`+GAMES.map(g=>{const s=G(g.id);return`<button class="game" data-id="${g.id}">${sug.includes(g.id)?'<span class="tag">Vorschlag</span>':''}<span class="ico">${g.ico}</span><span><h3>${g.t}</h3><p>${g.d}</p>${g.k=='word'?'':'<span class="dots" aria-label="Stufe '+s.lvl+'">'+Array.from({length:MAX},(_,i)=>i+1).map(i=>'<i class="'+(i<=s.lvl?'on':'')+'"></i>').join('')+'</span>'}</span></button>`}).join('');
+ $('#ptab').innerHTML='<div class="scroll"><table><tr><th>Spiel</th><th>Stufe</th><th>Runden</th><th>Treffer</th></tr>'+GAMES.map(g=>{const s=G(g.id);return`<tr><td>${g.t}</td><td class="n">${g.k=='word'?'–':s.lvl}</td><td class="n">${s.plays}</td><td class="n">${g.k=='word'?'Rekord '+s.best:s.tot?Math.round(s.right/s.tot*100)+' %':'–'}</td></tr>`}).join('')+'</table></div>'+testTable();bkInfo()}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)b.dataset.id=='test'?testStart():start(GAMES.find(g=>g.id==b.dataset.id))});
 
 /* ---------- Spiel-Ablauf ---------- */
 let timer=null;
 const stage=()=>$('#stage');
-function close(){clearInterval(timer);$('#play').hidden=true;home()}
-$('#back').onclick=close;
+function close(){if(T&&T.live)return testPause();clearInterval(timer);T=null;$('#play').hidden=true;home()}
+$('#back').onclick=()=>close();
 function finish(g,gain,msg){const s=G(g.id);s.plays++;s.last=Date.now();const before=S.pearls;S.pearls+=gain;const d=today();if(!S.days.includes(d))S.days.push(d);save();
  const neu=[...islandRewards.filter(([t])=>t>before&&t<=S.pearls).map(r=>r[1]),...checkSpecial().map(m=>m.t)];if(neu.length)msg+=' <b>Neu auf deiner Insel: '+neu.join(', ')+'!</b>';
  stage().innerHTML=`<div class="end"><h2>${pick(['Super gemacht!','Klasse!','Toll geknobelt!','Stark!'])}</h2><p>${msg}</p><span class="plus">+${gain} ${PEARL} Perlen</span><svg class="isle" viewBox="0 0 400 230" id="mini" role="img" aria-label="Deine Insel nach der Runde"></svg><div class="row"><button class="btn" id="again">Noch eine Runde</button><button class="btn alt" id="home">Zur Insel</button></div></div>`;
  island(S.pearls, $('#mini'));
- $('#again').onclick=()=>start(g);$('#home').onclick=close}
+ $('#again').onclick=()=>start(g);$('#home').onclick=()=>close()}
 function start(g){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent=g.t;$('#plvl').hidden=g.k=='word';$('#plvl').textContent='Stufe '+G(g.id).lvl;$('#prog').innerHTML='';$('#play').scrollTop=0;
  if(g.k=='quiz')quiz(g);else if(g.k=='speed')speedIntro(g);else word(g)}
 
@@ -881,14 +896,110 @@ function word(g){const s=G(g.id),p=pick(WP);stage().innerHTML=`<div class="end">
   $('#pl').onclick=()=>{if(left>0)$('#cnt').textContent=++c};
   timer=setInterval(()=>{left--;$('#tb').style.width=(left/60*100)+'%';if(left<=0){clearInterval(timer);s.best=Math.max(s.best,c);finish(g,Math.max(3,Math.ceil(c/2)),c+' Wörter in einer Minute – dein Kopf ist eine Wörterquelle!')}},1000)}}
 
+/* ---------- Probetest ---------- */
+/* Feste Aufgabenauswahl pro Teil (Stufen 2 bis 6, aufsteigend wie im echten Test), damit Ergebnisse über die Monate vergleichbar bleiben.
+   Die Spielstufen und Treffer der normalen Spiele werden nicht verändert. */
+const TEST=[
+ {id:'zahl',t:'Zahlenreihen',sec:150},{id:'fig',t:'Figurenreihen',sec:150},{id:'raum',t:'Drehen',sec:150},{id:'mat',t:'Muster-Matrix',sec:180},
+ {id:'ana',t:'Analogien',sec:150},{id:'odd',t:'Wer passt nicht?',sec:150},{id:'rech',t:'Rechnen',sec:90,speed:true}];
+const TLV=[2,3,4,5,6],RECH_LV=4,RECH_ZIEL=20;
+const tPct=(id,v)=>!v?null:id=='rech'?Math.min(1,v[0]/RECH_ZIEL):v[1]?v[0]/v[1]:0;
+const tAll=t=>{const p=TEST.map(s=>tPct(s.id,t.r[s.id])).filter(x=>x!=null);return p.length?p.reduce((a,b)=>a+b,0)/p.length:0};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const dmy=ts=>{const d=new Date(ts);return d.getDate()+'.'+(d.getMonth()+1)+'.'};
+let T=null;
+
+function testStart(){clearInterval(timer);$('#play').hidden=false;$('#ptitle').textContent='Probetest';$('#plvl').hidden=false;$('#plvl').textContent='7 Teile · etwa 15 Minuten';$('#prog').innerHTML='';$('#play').scrollTop=0;
+ const last=(S.tests||[]).at(-1);
+ stage().innerHTML=`<div class="end"><h2>Probetest</h2><p class="ask" style="font-weight:600">So ähnlich läuft der echte Aufnahmetest: mehrere Teile, und bei jedem läuft eine Uhr.</p>
+ <ol class="tlist">${TEST.map(s=>`<li><span>${s.t}</span><small>${s.speed?'so viele wie möglich':TLV.length+' Aufgaben'} · ${mmss(s.sec)} Min.</small></li>`).join('')}</ol>
+ <div class="fb" style="text-align:left"><b>Gut zu wissen:</b> Die Aufgaben werden in jedem Teil schwerer. Niemand schafft immer alles. Wenn du hängst: <b>Überspringen</b> und weiter – das machen gute Knobler im echten Test genauso. Mit ← kannst du eine Pause machen.</div>
+ ${last?`<p class="bk">Letzter Probetest am ${dmy(last.d)}: ${Math.round(tAll(last)*100)} %</p>`:''}
+ <button class="btn" id="go">Los geht's</button></div>`;
+ $('#go').onclick=()=>{T={k:0,res:{},wrong:[],live:true,paused:false,t0:Date.now()};testPart(0)}}
+
+function testPart(k,note){clearInterval(timer);T.k=k;const s=TEST[k];if(!s){T.live=false;stage().innerHTML=`<div class="end"><p class="fb">${note}</p><h2>Alle 7 Teile geschafft!</h2><button class="btn" id="go">Ergebnis ansehen</button></div>`;$('#go').onclick=testEnd;return}$('#prog').innerHTML='';$('#play').scrollTop=0;
+ $('#plvl').textContent='Teil '+(k+1)+' von '+TEST.length;
+ stage().innerHTML=`<div class="end">${note?`<p class="fb">${note}</p>`:''}<p class="lvl">Teil ${k+1} von ${TEST.length}</p><h2>${s.t}</h2>
+ <p>${s.speed?'Rechne so viele Aufgaben wie möglich. Fehler kosten nichts.':TLV.length+' Aufgaben, die immer kniffliger werden.'} Du hast <b>${mmss(s.sec)} Minuten</b>.</p>
+ <button class="btn" id="go">Start</button></div>`;
+ $('#go').onclick=()=>s.speed?testRech(s):testQuiz(s)}
+
+function testClock(s,onEnd){let left=s.sec;const tick=()=>{$('#tb').style.width=(left/s.sec*100)+'%';$('#tt').textContent=mmss(left);$('#tt').classList.toggle('low',left<=20)};
+ tick();timer=setInterval(()=>{if(T.paused)return;left--;tick();if(left<=0){clearInterval(timer);onEnd(true)}},1000);return()=>s.sec-left}
+const clockHtml='<div class="tline"><div class="timer"><i id="tb" style="width:100%"></i></div><span id="tt"></span></div>';
+
+function testQuiz(s){const g=GAMES.find(x=>x.id==s.id),N=TLV.length;let i=0,ok=0,used;
+ $('#prog').innerHTML='<i></i>'.repeat(N);stage().innerHTML=clockHtml+'<div id="tq" style="display:contents"></div>';
+ const end=out=>{clearInterval(timer);T.res[s.id]=[ok,N];
+  testPart(T.k+1,out?'Die Zeit für „'+s.t+'“ ist um. Kein Problem – weiter geht’s!':'„'+s.t+'“ geschafft!')};
+ const next=()=>{if(i>=N)return end(false);const q=g.gen(TLV[i]);
+  $('#tq').innerHTML=`<div class="ask">${q.ask}</div>${q.show}<div class="opts">${q.opts.map((o,j)=>`<button class="opt${q.txt?' txt':''}" data-j="${j}">${o}</button>`).join('')}</div><p style="text-align:center;margin:0"><button class="btn alt" id="skip">Überspringen</button></p>`;
+  let done=false;const pickA=j=>{if(done||T.paused)return;done=true;const dot=$('#prog').children[i];dot.className='dn';
+   if(j==q.ai)ok++;else T.wrong.push({t:s.t,q,j});
+   if(j>=0)stage().querySelectorAll('.opt')[j].classList.add('sel');setTimeout(()=>{if(!T||!T.live)return;i++;next()},j>=0?250:0)};
+  $('#tq').querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(b)pickA(+b.dataset.j)};
+  $('#skip').onclick=()=>pickA(-1)};
+ used=testClock(s,end);next()}
+
+function testRech(s){let ok=0,n=0,q,inp='';
+ stage().innerHTML=clockHtml+`<div id="sq"></div><div class="cmp" id="in">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(x=>`<button data-k="${x}">${x}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" style="background:var(--coral);color:#fff">OK</button></div><p class="bk" style="text-align:center;margin:0">Richtig: <b id="rc">0</b></p>`;
+ const show=()=>{q=genRech(RECH_LV);inp='';$('#sq').innerHTML=q.q;$('#in').innerHTML='&nbsp;'};
+ let over=false;
+ const end=()=>{over=true;clearInterval(timer);T.res.rech=[ok,n];testPart(T.k+1,'Die Zeit ist um! Du hast '+ok+' Aufgaben richtig gerechnet.')};
+ stage().querySelector('.pad').onclick=e=>{const b=e.target.closest('button');if(!b||over||T.paused)return;const k=b.dataset.k;
+  if(k=='del')inp=inp.slice(0,-1);else if(k=='ok'){if(!inp)return;n++;if(inp===q.ans){ok++;$('#rc').textContent=ok}else{$('#in').classList.add('no');setTimeout(()=>$('#in').classList.remove('no'),300)}return show()}else if(inp.length<4)inp+=k;
+  $('#in').textContent=inp||' '};
+ show();testClock(s,end)}
+
+function testPause(){if(!T||!T.live)return;T.paused=true;$('#pause').hidden=false;$('#pgo').focus()}
+$('#pgo').onclick=()=>{$('#pause').hidden=true;if(T)T.paused=false};
+$('#pend').onclick=()=>{$('#pause').hidden=true;T=null;close()};
+
+function testEnd(){const prev=(S.tests||[]).at(-1),t={d:Date.now(),r:T.res,m:Math.round((Date.now()-T.t0)/60000)};T.live=false;
+ S.tests=(S.tests||[]).concat([t]).slice(-60);
+ const qs=TEST.filter(s=>!s.speed).reduce((a,s)=>a+(t.r[s.id]?t.r[s.id][0]:0),0),gain=10+qs+Math.ceil((t.r.rech?t.r.rech[0]:0)/3);
+ const before=S.pearls;S.pearls+=gain;const d=today();if(!S.days.includes(d))S.days.push(d);save();
+ const neu=[...islandRewards.filter(([x])=>x>before&&x<=S.pearls).map(r=>r[1]),...checkSpecial().map(m=>m.t)];
+ const rows=TEST.map(s=>{const v=t.r[s.id]||[0,s.speed?0:TLV.length],p=prev&&prev.r[s.id];
+  const val=s.speed?`<b>${v[0]}</b> Aufgaben`:`<span class="dots big5">${Array.from({length:v[1]},(_,i)=>`<i class="${i<v[0]?'on':''}"></i>`).join('')}</span>`;
+  const up=p&&v[0]>p[0]?`<span class="up">+${v[0]-p[0]}</span>`:'';return`<tr><td>${s.t}</td><td>${val}</td><td>${up}</td></tr>`}).join('');
+ const better=prev?TEST.filter(s=>prev.r[s.id]&&t.r[s.id]&&t.r[s.id][0]>prev.r[s.id][0]).length:0;
+ let msg=prev?(better?'In '+(better==1?'einem Teil':better+' Teilen')+' hast du mehr geschafft als beim letzten Mal.':'Jeder Probetest macht dich schneller und sicherer.'):'Dein erster Probetest – jetzt weißt du, wie sich so ein Test anfühlt.';
+ if(neu.length)msg+=' <b>Neu auf deiner Insel: '+neu.join(', ')+'!</b>';
+ const wrong=T.wrong;
+ const sum=()=>{$('#play').scrollTop=0;$('#plvl').textContent='Geschafft!';$('#prog').innerHTML='';
+  stage().innerHTML=`<div class="end"><h2>${pick(['Probetest geschafft!','Durchgehalten – stark!','Super, alle Teile geschafft!'])}</h2><p>${msg}</p>
+  <div class="scroll" style="width:100%"><table class="tres">${rows}</table></div>
+  <span class="plus">+${gain} ${PEARL} Perlen</span><svg class="isle" viewBox="0 0 400 230" id="mini" role="img" aria-label="Deine Insel nach dem Probetest"></svg>
+  <div class="row">${wrong.length?'<button class="btn" id="rev">Aufgaben anschauen</button>':''}<button class="btn${wrong.length?' alt':''}" id="home">Zur Insel</button></div></div>`;
+  island(S.pearls,$('#mini'));$('#home').onclick=()=>close();if(wrong.length)$('#rev').onclick=rev};
+ const rev=()=>{$('#play').scrollTop=0;$('#plvl').textContent='Nachschauen';
+  stage().innerHTML=`<p class="ask">Diese Aufgaben waren knifflig. Schau dir in Ruhe an, wie sie gehen.</p>`+wrong.map(w=>`<div class="rv"><p class="lvl">${w.t}</p><div class="ask">${w.q.ask}</div>${w.q.show}<div class="opts">${w.q.opts.map((o,j)=>`<div class="opt${w.q.txt?' txt':''}${j==w.q.ai?' good':j==w.j?' bad':''}">${o}</div>`).join('')}</div><div class="fb">${w.j<0?'<b>Übersprungen.</b> ':''}${w.q.why}</div></div>`).join('')+
+  `<div class="row"><button class="btn alt" id="bk2">Zurück zum Ergebnis</button><button class="btn" id="home2">Zur Insel</button></div>`;
+  $('#bk2').onclick=sum;$('#home2').onclick=()=>close()};
+ sum()}
+
+/* Elternbereich: Probetest-Verlauf */
+function testTable(){const ts=S.tests||[];if(!ts.length)return'<h3 style="margin-top:22px;font-size:20px">Probetests</h3><p class="bk">Noch kein Probetest gemacht. Er steht oben als erste Karte bei den Spielen.</p>';
+ const sh=ts.slice(-6),cell=p=>p==null?'<td class="n">–</td>':`<td class="n pc" style="--p:${p}">${Math.round(p*100)} %</td>`;
+ const last=ts.at(-1),weak=TEST.map(s=>({s,p:tPct(s.id,last.r[s.id])})).filter(x=>x.p!=null).sort((a,b)=>a.p-b.p)[0];
+ const gm={zahl:'Zahlenreihen',fig:'Figurenreihen',raum:'Dreh-Detektiv',mat:'Muster-Matrix',ana:'Passt wie …',odd:'Wer passt nicht?',rech:'Rechenflitzer'};
+ return'<h3 style="margin-top:22px;font-size:20px">Probetests</h3><p class="bk">Die letzten '+sh.length+' von '+ts.length+' Probetests, Anteil richtig gelöster Aufgaben pro Bereich. Jeder Teil hat feste Schwierigkeit (Stufe 2 bis 6, entspricht Klasse 3 bis über Ziel Klasse 4), daher sind die Werte über die Zeit vergleichbar. Rechnen: 100 % = '+RECH_ZIEL+' richtige Aufgaben in 90 Sekunden.</p>'+
+ '<div class="scroll"><table class="ttab"><tr><th>Bereich</th>'+sh.map(t=>'<th class="n">'+dmy(t.d)+'</th>').join('')+'</tr>'+
+ TEST.map(s=>'<tr><td>'+s.t+'</td>'+sh.map(t=>cell(tPct(s.id,t.r[s.id]))).join('')+'</tr>').join('')+
+ '<tr class="sum"><td>Gesamt</td>'+sh.map(t=>cell(tAll(t))).join('')+'</tr>'+
+ '<tr><td>Dauer</td>'+sh.map(t=>'<td class="n">'+(t.m||'–')+' Min.</td>').join('')+'</tr></table></div>'+
+ (weak&&weak.p<1?'<p class="bk">Beim letzten Mal am meisten Luft nach oben: <b>'+weak.s.t+'</b> – passendes Spiel: „'+gm[weak.s.id]+'“.</p>':'')}
+
 /* Sicherung */
 const enc=o=>{const g={};for(const k in o.g){const s=o.g[k];g[k]=[s.lvl,s.plays,s.right,s.tot,s.best]}
- return'KI1:'+btoa(JSON.stringify([o.pearls,o.days.length,o.days[o.days.length-1]||'',g,o.ms||[]]))};
+ return'KI1:'+btoa(JSON.stringify([o.pearls,o.days.length,o.days[o.days.length-1]||'',g,o.ms||[],(o.tests||[]).map(t=>[t.d,t.r,t.m||0])]))};
 const dec=t=>{const m=t.replace(/\s+/g,'').match(/KI1:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const a=JSON.parse(atob(m[1]));
  if(!Array.isArray(a)||typeof a[0]!='number'||typeof a[3]!='object')throw 0;const g={};
  for(const k in a[3]){const v=a[3][k].map(Number);g[k]={lvl:Math.min(MAX,Math.max(1,v[0]||1)),plays:v[1]||0,right:v[2]||0,tot:v[3]||0,best:v[4]||0,last:0}}
  const n=Math.max(0,a[1]|0),days=Array.from({length:Math.max(0,n-1)},(_,i)=>'alt'+i);if(n)days.push(String(a[2]));
- return{pearls:Math.max(0,a[0]|0),days,g,ms:Array.isArray(a[4])?a[4].filter(x=>SPECIAL.some(m=>m.id==x)):[],lastBk:Date.now()}};
+ return{pearls:Math.max(0,a[0]|0),days,g,ms:Array.isArray(a[4])?a[4].filter(x=>SPECIAL.some(m=>m.id==x)):[],tests:Array.isArray(a[5])?a[5].filter(t=>Array.isArray(t)&&typeof t[0]=='number'&&t[1]&&typeof t[1]=='object').map(t=>({d:t[0],r:t[1],m:t[2]|0})):[],lastBk:Date.now()}};
 function bkInfo(){const l=S.lastBk,days=l?Math.floor((Date.now()-l)/864e5):null,el=$('#bkinfo');
  const due=S.pearls>0&&(days===null||days>=30);
  el.textContent=l?'Letzte Sicherung vor '+(days==0?'weniger als einem Tag':days==1?'1 Tag':days+' Tagen')+'.':'Noch keine Sicherung gemacht.';
